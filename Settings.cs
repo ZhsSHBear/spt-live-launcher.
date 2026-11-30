@@ -40,9 +40,13 @@ public sealed class Settings
         if (Path.IsPathRooted(ServerExe)) return ServerExe;
         var local = Path.Combine(BaseDir, ServerExe);
         if (File.Exists(local)) return local;
-        // запасной вариант: <игра>/SPT/SPT.Server.exe
-        var inGame = Path.Combine(ResolveGamePath(), "SPT", ServerExe);
-        return File.Exists(inGame) ? inGame : local;
+        // запасные варианты: <игра>/SPT_Runtime/ или <игра>/SPT/
+        foreach (var folder in new[] { "SPT_Runtime", "SPT" })
+        {
+            var inGame = Path.Combine(ResolveGamePath(), folder, ServerExe);
+            if (File.Exists(inGame)) return inGame;
+        }
+        return local;
     }
 
     public static Settings Load()

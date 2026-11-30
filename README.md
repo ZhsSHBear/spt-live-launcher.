@@ -18,7 +18,19 @@
 ## Установка
 
 1. Скачай релиз (или собери сам, см. ниже).
-2. Закинь `SPT.LiveLauncher.exe` и `logo.png` в папку `SPT` — туда, где лежит `SPT.Server.exe`.
+2. Закинь `SPT.LiveLauncher.exe` и `logo.png` в папку, где лежит `SPT.Server.exe`
+   (в SPT 4.1 это `SPT_Runtime` внутри папки игры):
+
+   ```
+   <папка игры>/
+   ├── EscapeFromTarkov.exe
+   ├── BepInEx/
+   └── SPT_Runtime/
+       ├── SPT.Server.exe
+       ├── SPT.Launcher.exe
+       ├── SPT.LiveLauncher.exe   ← сюда
+       └── logo.png               ← сюда
+   ```
 3. **Один раз** после установки или обновления SPT запусти официальный `SPT.Launcher.exe` —
    он патчит файлы игры. Этот лаунчер патчи не накатывает.
 4. Запускай `SPT.LiveLauncher.exe`.
