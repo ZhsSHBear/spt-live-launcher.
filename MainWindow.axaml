@@ -1,0 +1,382 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:SptLauncher"
+        x:Class="SptLauncher.MainWindow"
+        Title="SPT Launcher"
+        Width="1320" Height="780" MinWidth="1120" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#0D0E0F">
+
+  <Window.Styles>
+    <Style Selector="TextBlock">
+      <Setter Property="Foreground" Value="#C9C7BF" />
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="#7D7B74" />
+    </Style>
+    <Style Selector="TextBlock.label">
+      <Setter Property="Foreground" Value="#E4E2D9" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.accent">
+      <Setter Property="Foreground" Value="#E2652B" />
+    </Style>
+
+    <!-- кнопки-ссылки над инфоблоком -->
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#A9A79E" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#E8E6DD" />
+    </Style>
+
+    <!-- обычные кнопки -->
+    <Style Selector="Button.side">
+      <Setter Property="Background" Value="#17191A" />
+      <Setter Property="BorderBrush" Value="#2E3132" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Foreground" Value="#D8D6CE" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="Padding" Value="12,12" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="CornerRadius" Value="2" />
+    </Style>
+    <Style Selector="Button.primary">
+      <Setter Property="Background" Value="#C9C29A" />
+      <Setter Property="Foreground" Value="#2A2A24" />
+    </Style>
+    <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#DDD6AE" />
+      <Setter Property="Foreground" Value="#1E1E19" />
+    </Style>
+
+    <!-- блок аккаунта справа сверху -->
+    <Style Selector="Button.account">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="10,8" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.account:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#22FFFFFF" />
+    </Style>
+    <Style Selector="Button.account:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#33FFFFFF" />
+    </Style>
+
+    <!-- выпадающее меню аккаунта -->
+    <Style Selector="FlyoutPresenter.accountMenu">
+      <Setter Property="Background" Value="#1A1C1D" />
+      <Setter Property="BorderBrush" Value="#34373A" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="MaxWidth" Value="420" />
+    </Style>
+    <Style Selector="Button.menu">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#B9B7AF" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="20,11" />
+      <Setter Property="FontSize" Value="17" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="Button.menu:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26292A" />
+      <Setter Property="Foreground" Value="#ECEAE1" />
+    </Style>
+    <Style Selector="ListBox#ProfileMenuList ListBoxItem">
+      <Setter Property="Padding" Value="20,9" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox#ProfileMenuList ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26292A" />
+    </Style>
+    <Style Selector="ListBox#ProfileMenuList ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2A2C26" />
+    </Style>
+    <Style Selector="ListBox#ProfileMenuList ListBoxItem:selected Border.marker">
+      <Setter Property="Background" Value="#C9C29A" />
+    </Style>
+
+    <!-- большая кнопка «Играть» -->
+    <Style Selector="Button.play">
+      <Setter Property="Width" Value="360" />
+      <Setter Property="Height" Value="86" />
+      <Setter Property="FontSize" Value="34" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="#3A3A33" />
+      <Setter Property="CornerRadius" Value="2" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#E9E5CB" />
+          <GradientStop Offset="1" Color="#A9A27F" />
+        </LinearGradientBrush>
+      </Setter>
+    </Style>
+    <Style Selector="Button.play:pointerover /template/ ContentPresenter">
+      <Setter Property="Background">
+        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+          <GradientStop Offset="0" Color="#F6F2D9" />
+          <GradientStop Offset="1" Color="#BDB590" />
+        </LinearGradientBrush>
+      </Setter>
+      <Setter Property="Foreground" Value="#26261F" />
+    </Style>
+    <Style Selector="Button.play:disabled /template/ ContentPresenter">
+      <Setter Property="Background" Value="#3B3A33" />
+      <Setter Property="Foreground" Value="#6E6C62" />
+    </Style>
+
+    <!-- модальные панели (создание профиля, настройки, ошибка) -->
+    <Style Selector="Border.modal">
+      <Setter Property="Background" Value="#F0151718" />
+      <Setter Property="BorderBrush" Value="#3A3D3E" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="32,28" />
+      <Setter Property="HorizontalAlignment" Value="Center" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="BoxShadow" Value="0 10 40 0 #A0000000" />
+    </Style>
+  </Window.Styles>
+
+  <Grid ColumnDefinitions="250,*">
+
+    <!-- ============ САЙДБАР ============ -->
+    <Border Grid.Column="0" Background="#141516" BorderBrush="#232526" BorderThickness="0,0,1,0">
+      <StackPanel>
+        <Border Margin="0,24,0,0" Padding="28,18" Background="#1D1F20">
+          <StackPanel Orientation="Horizontal" Spacing="18">
+            <Border Width="62" Height="62" CornerRadius="6">
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                  <GradientStop Offset="0" Color="#D9D3B4" />
+                  <GradientStop Offset="1" Color="#6F6A52" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <TextBlock Text="SPT" FontSize="20" FontWeight="Black" Foreground="#2A2A24"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <TextBlock Text="EFT · SPT" FontSize="21" VerticalAlignment="Center" Foreground="#E8E6DD" />
+          </StackPanel>
+        </Border>
+      </StackPanel>
+    </Border>
+
+    <!-- ============ ОСНОВНАЯ ОБЛАСТЬ ============ -->
+    <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
+      <Grid.Background>
+        <RadialGradientBrush Center="70%,0%" GradientOrigin="70%,0%" RadiusX="80%" RadiusY="90%">
+          <GradientStop Offset="0" Color="#22352F" />
+          <GradientStop Offset="1" Color="#0D0E0F" />
+        </RadialGradientBrush>
+      </Grid.Background>
+
+      <!-- фон-картинка (background.jpg/png/webp рядом с exe) + затемнение -->
+      <Image x:Name="BackgroundImage" Grid.RowSpan="3" Stretch="UniformToFill"
+             HorizontalAlignment="Center" VerticalAlignment="Top"
+             IsVisible="False" IsHitTestVisible="False" />
+      <Border x:Name="BackgroundShade" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Offset="0" Color="#800D0E0F" />
+            <GradientStop Offset="0.25" Color="#330D0E0F" />
+            <GradientStop Offset="0.6" Color="#400D0E0F" />
+            <GradientStop Offset="0.8" Color="#B30D0E0F" />
+            <GradientStop Offset="1" Color="#F70D0E0F" />
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
+
+      <!-- ВЕРХНЯЯ ПОЛОСА: аккаунт -->
+      <Button x:Name="AccountButton" Grid.Row="0" Classes="account"
+              HorizontalAlignment="Right" Margin="0,18,34,0">
+        <Button.Flyout>
+          <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="accountMenu">
+            <StackPanel Width="360">
+              <TextBlock Text="{DynamicResource L.menuProfiles}" Classes="muted" FontSize="13"
+                         FontWeight="SemiBold" Margin="20,14,20,6" />
+              <ListBox x:Name="ProfileMenuList" Background="Transparent" MaxHeight="320"
+                       SelectionMode="Single">
+                <ListBox.ItemTemplate>
+                  <DataTemplate x:DataType="local:MiniProfile">
+                    <Grid ColumnDefinitions="Auto,Auto,*">
+                      <Border Classes="marker" Width="3" Margin="-20,-9,14,-9" Background="Transparent" />
+                      <Border Grid.Column="1" Width="38" Height="38" CornerRadius="3"
+                              Background="#2E302C" Margin="0,0,14,0">
+                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
+                                   Foreground="#C9C29A" HorizontalAlignment="Center"
+                                   VerticalAlignment="Center" />
+                      </Border>
+                      <StackPanel Grid.Column="2" VerticalAlignment="Center">
+                        <TextBlock Text="{Binding DisplayName}" FontSize="17" Foreground="#ECEAE1"
+                                   TextTrimming="CharacterEllipsis" />
+                        <TextBlock Text="{Binding Subtitle}" Classes="muted" FontSize="13"
+                                   TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Grid>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <Button Classes="menu" Click="OnMenuCreate" Content="{DynamicResource L.menuCreate}" />
+              <Border Height="1" Background="#2E3133" Margin="0,6" />
+              <Button Classes="menu" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
+              <Button Classes="menu" Click="OnMenuClose" Content="{DynamicResource L.menuClose}" />
+              <Border Background="#151617" Padding="20,10" Margin="0,6,0,0">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{DynamicResource L.launcherVersion}" Classes="muted" FontSize="14" />
+                  <TextBlock x:Name="LauncherVersionText" Grid.Column="1" Classes="muted" FontSize="14" />
+                </Grid>
+              </Border>
+            </StackPanel>
+          </Flyout>
+        </Button.Flyout>
+
+        <StackPanel Orientation="Horizontal" Spacing="14">
+          <Border Width="54" Height="54" CornerRadius="3">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                <GradientStop Offset="0" Color="#4A4C43" />
+                <GradientStop Offset="1" Color="#23251F" />
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock x:Name="AvatarText" Text="?" FontSize="24" FontWeight="Bold" Foreground="#D9D3B4"
+                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+          </Border>
+          <StackPanel VerticalAlignment="Center" Spacing="3">
+            <TextBlock x:Name="AccountName" FontSize="19" FontWeight="Bold" Foreground="#ECEAE1"
+                       MaxWidth="260" TextTrimming="CharacterEllipsis" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Ellipse x:Name="StatusDot" Width="10" Height="10" Fill="#777" VerticalAlignment="Center" />
+              <TextBlock x:Name="StatusLabel" FontSize="15" FontWeight="SemiBold" Foreground="#E4E2D9" />
+              <TextBlock Text="⌄" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9" Margin="0,-6,0,0" />
+            </StackPanel>
+          </StackPanel>
+        </StackPanel>
+      </Button>
+
+      <!-- ЦЕНТР: оверлеи -->
+
+      <!-- загрузка / запуск сервера -->
+      <StackPanel x:Name="LoadingPanel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                  Spacing="18" MaxWidth="760">
+        <TextBlock x:Name="LoadingTitle" FontSize="26" Foreground="#E8E6DD" HorizontalAlignment="Center" />
+        <ProgressBar IsIndeterminate="True" Width="380" Foreground="#C9C29A" />
+        <TextBlock x:Name="LoadingDetail" Classes="muted" FontSize="13" HorizontalAlignment="Center"
+                   TextTrimming="CharacterEllipsis" />
+      </StackPanel>
+
+      <!-- ошибка -->
+      <Border x:Name="ErrorPanel" Grid.Row="1" Classes="modal" IsVisible="False" MaxWidth="760"
+              Background="#F01A1615" BorderBrush="#6B2C1E">
+        <StackPanel Spacing="18">
+          <TextBlock Text="{DynamicResource L.errTitle}" FontSize="24" Classes="accent" FontWeight="SemiBold" />
+          <SelectableTextBlock x:Name="ErrorText" FontSize="15" Foreground="#D9D7CF" TextWrapping="Wrap" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <Button x:Name="RetryButton" Classes="side" Width="180" Content="{DynamicResource L.retry}" />
+            <Button Classes="side" Width="220" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- создание профиля -->
+      <Border x:Name="CreatePanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="520">
+        <StackPanel Spacing="14">
+          <TextBlock Text="{DynamicResource L.createTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD" />
+          <TextBlock Text="{DynamicResource L.createLoginHint}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          <TextBox x:Name="UsernameBox" Watermark="{DynamicResource L.createWatermark}" FontSize="16" MaxLength="32" />
+          <TextBlock Text="{DynamicResource L.edition}" Classes="muted" FontSize="13" Margin="0,6,0,0" />
+          <ComboBox x:Name="EditionBox" HorizontalAlignment="Stretch" FontSize="16" />
+          <TextBlock x:Name="EditionDescription" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          <TextBlock x:Name="CreateError" Classes="accent" FontSize="14" TextWrapping="Wrap" IsVisible="False" />
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="CancelCreateButton" Classes="side" Width="140" Content="{DynamicResource L.cancel}" />
+            <Button x:Name="ConfirmCreateButton" Classes="side primary" Width="180" Content="{DynamicResource L.create}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- настройки -->
+      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="560">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{DynamicResource L.settingsTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD"
+                     Margin="0,0,0,6" />
+
+          <TextBlock Text="{DynamicResource L.language}" Classes="muted" FontSize="13" />
+          <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" FontSize="16" />
+
+          <TextBlock Text="{DynamicResource L.serverAddress}" Classes="muted" FontSize="13" Margin="0,4,0,0" />
+          <TextBox x:Name="ServerAddressBox" FontSize="16" />
+
+          <TextBlock Text="{DynamicResource L.gamePath}" Classes="muted" FontSize="13" Margin="0,4,0,0" />
+          <TextBox x:Name="GamePathBox" FontSize="16" Watermark="{DynamicResource L.gamePathAuto}" />
+
+          <CheckBox x:Name="MinimizeBox" Content="{DynamicResource L.minimizeOnLaunch}" FontSize="15" Margin="0,6,0,0" />
+          <CheckBox x:Name="StopServerBox" Content="{DynamicResource L.stopServerOnExit}" FontSize="15" />
+
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,12,0,0">
+            <Button x:Name="OpenConfigButton" Classes="link" Content="{DynamicResource L.openConfig}" FontSize="14"
+                    VerticalAlignment="Center" />
+            <Button x:Name="CancelSettingsButton" Grid.Column="2" Classes="side" Width="130" Margin="0,0,12,0"
+                    Content="{DynamicResource L.cancel}" />
+            <Button x:Name="SaveSettingsButton" Grid.Column="3" Classes="side primary" Width="160"
+                    Content="{DynamicResource L.save}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- ============ НИЖНЯЯ ПАНЕЛЬ ============ -->
+      <Grid Grid.Row="2" Margin="64,24,40,34" ColumnDefinitions="*,Auto">
+        <!-- лого-картинка (logo.png рядом с exe), иначе текстовое -->
+        <Image x:Name="LogoImage" Grid.Column="0" IsVisible="False" Stretch="Uniform"
+               MaxHeight="190" MaxWidth="620" Margin="0,0,24,0"
+               HorizontalAlignment="Left" VerticalAlignment="Bottom" />
+        <StackPanel x:Name="LogoText" Grid.Column="0" VerticalAlignment="Bottom">
+          <TextBlock Text="ESCAPE FROM" FontSize="40" FontWeight="Black" Foreground="#9FA8A6" />
+          <TextBlock Text="TUSHONKA" FontSize="84" FontWeight="Black" Foreground="#C7CFCD" Margin="0,-22,0,0" />
+          <TextBlock Text="SINGLE PLAYER" FontSize="15" FontWeight="SemiBold" Classes="accent" Margin="4,-10,0,0" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
+          <StackPanel Orientation="Horizontal" Spacing="18" HorizontalAlignment="Left" Margin="2,0,0,0">
+            <Button x:Name="RefreshButton" Classes="link" Content="{DynamicResource L.refresh}" />
+            <Button x:Name="OpenGameFolderButton" Classes="link" Content="{DynamicResource L.gameFolder}" />
+            <Button x:Name="OpenLogButton" Classes="link" Content="{DynamicResource L.serverLog}" />
+          </StackPanel>
+
+          <Border Background="#E6121314" BorderBrush="#26292A" BorderThickness="1" Padding="22,18">
+            <Grid ColumnDefinitions="Auto,Auto">
+              <StackPanel Grid.Column="0" Spacing="8" VerticalAlignment="Center" Margin="0,0,40,0" MinWidth="300">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{DynamicResource L.gameVersion}" Classes="label" FontSize="16" />
+                  <TextBlock x:Name="GameVersionText" Classes="muted" FontSize="16" Text="—" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{DynamicResource L.sptVersion}" Classes="label" FontSize="16" />
+                  <TextBlock x:Name="SptVersionText" Classes="muted" FontSize="16" Text="—" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{DynamicResource L.server}" Classes="label" FontSize="16" />
+                  <TextBlock x:Name="ServerStatusText" Classes="accent" FontSize="16" />
+                </StackPanel>
+                <TextBlock x:Name="StatusText" Classes="accent" FontSize="13" MaxWidth="340"
+                           TextWrapping="Wrap" IsVisible="False" />
+              </StackPanel>
+              <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False" />
+            </Grid>
+          </Border>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
