@@ -8,20 +8,42 @@ public static class GameService
 {
     private const string GameExe = "EscapeFromTarkov.exe";
 
-    // те же ключи, что и в Paths.cs официального лаунчера
-    private const string BsgUninstallKey = @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov";
-    private const string SteamUninstallKey = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3932890";
+    // ключи установки EFT: BSG-лаунчер и Steam (ключи из Paths.cs официального лаунчера + варианты)
+    private static readonly string[] OwnershipKeys =
+    [
+        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov",
+        @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\EscapeFromTarkov",
+        @"Software\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3932890",
+        @"Software\Wow6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Steam App 3932890",
+        @"Software\Valve\Steam\Apps\3932890",
+    ];
 
-    /// <summary>Есть ли установленная лицензионная EFT (BSG-лаунчер или Steam).</summary>
+    /// <summary>
+    /// Нашлась ли в реестре установленная EFT (BSG-лаунчер или Steam).
+    /// Ищем во всех местах, куда установщики пишут ключ: HKLM и HKCU, 64- и 32-битный реестр.
+    /// Это только подсказка: официальный лаунчер SPT реестр не проверяет вовсе,
+    /// покупку проверяет установщик SPT, поэтому «не нашли» не блокирует запуск.
+    /// </summary>
     public static bool HasLegalCopy()
     {
         if (!OperatingSystem.IsWindows()) return true;
 
-        using var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64);
-        foreach (var path in new[] { BsgUninstallKey, SteamUninstallKey })
+        foreach (var hive in new[] { RegistryHive.LocalMachine, RegistryHive.CurrentUser })
+        foreach (var view in new[] { RegistryView.Registry64, RegistryView.Registry32 })
         {
-            using var key = hklm.OpenSubKey(path);
-            if (key is not null) return true;
+            try
+            {
+                using var root = RegistryKey.OpenBaseKey(hive, view);
+                foreach (var path in OwnershipKeys)
+                {
+                    using var key = root.OpenSubKey(path);
+                    if (key is not null) return true;
+                }
+            }
+            catch
+            {
+                // нет доступа к разделу — смотрим следующий
+            }
         }
         return false;
     }

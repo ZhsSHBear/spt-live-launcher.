@@ -5,6 +5,10 @@
         Title="SPT Launcher"
         Width="1320" Height="780" MinWidth="1120" MinHeight="700"
         WindowStartupLocation="CenterScreen"
+        Icon="/assets/icon.ico"
+        ExtendClientAreaToDecorationsHint="True"
+        ExtendClientAreaChromeHints="NoChrome"
+        ExtendClientAreaTitleBarHeightHint="-1"
         Background="#0D0E0F">
 
   <Window.Styles>
@@ -47,11 +51,11 @@
       <Setter Property="CornerRadius" Value="2" />
     </Style>
     <Style Selector="Button.primary">
-      <Setter Property="Background" Value="#C9C29A" />
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
       <Setter Property="Foreground" Value="#2A2A24" />
     </Style>
     <Style Selector="Button.primary:pointerover /template/ ContentPresenter">
-      <Setter Property="Background" Value="#DDD6AE" />
+      <Setter Property="Background" Value="{DynamicResource T.AccentHover}" />
       <Setter Property="Foreground" Value="#1E1E19" />
     </Style>
 
@@ -104,38 +108,118 @@
       <Setter Property="Background" Value="#2A2C26" />
     </Style>
     <Style Selector="ListBox#ProfileMenuList ListBoxItem:selected Border.marker">
-      <Setter Property="Background" Value="#C9C29A" />
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
     </Style>
 
-    <!-- большая кнопка «Играть» -->
+    <!-- большая кнопка «Играть»: дымка, силуэт солдата, текст с тиснением -->
     <Style Selector="Button.play">
-      <Setter Property="Width" Value="360" />
+      <Setter Property="Width" Value="300" />
       <Setter Property="Height" Value="86" />
-      <Setter Property="FontSize" Value="34" />
-      <Setter Property="FontWeight" Value="SemiBold" />
-      <Setter Property="Foreground" Value="#3A3A33" />
-      <Setter Property="CornerRadius" Value="2" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#E9E5CB" />
-          <GradientStop Offset="1" Color="#A9A27F" />
-        </LinearGradientBrush>
-      </Setter>
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="ClipToBounds" Value="True" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.play /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.play:pointerover /template/ ContentPresenter">
-      <Setter Property="Background">
-        <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-          <GradientStop Offset="0" Color="#F6F2D9" />
-          <GradientStop Offset="1" Color="#BDB590" />
-        </LinearGradientBrush>
-      </Setter>
-      <Setter Property="Foreground" Value="#26261F" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.play:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
     </Style>
     <Style Selector="Button.play:disabled /template/ ContentPresenter">
-      <Setter Property="Background" Value="#3B3A33" />
-      <Setter Property="Foreground" Value="#6E6C62" />
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.play Border.playGlow">
+      <Setter Property="Opacity" Value="0" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <DoubleTransition Property="Opacity" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.play:pointerover Border.playGlow">
+      <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Button.play:pressed Border.playGlow">
+      <Setter Property="Opacity" Value="0.4" />
+    </Style>
+    <Style Selector="Button.play:disabled Grid.playBody">
+      <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- кнопки окна (своя шапка вместо виндовой) -->
+    <Style Selector="Button.winbtn">
+      <Setter Property="Width" Value="46" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#9E9C94" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.winbtn:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2A2D2E" />
+      <Setter Property="Foreground" Value="#ECEAE1" />
+    </Style>
+    <Style Selector="Button.winbtn.close:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#C42B1C" />
+      <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <!-- карточки в центре, как новости в live-лаунчере -->
+    <Style Selector="Button.card">
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="Height" Value="320" />
+      <Setter Property="Background" Value="#E6131415" />
+      <Setter Property="BorderBrush" Value="#2B2E2F" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="Transitions">
+        <Transitions>
+          <BrushTransition Property="BorderBrush" Duration="0:0:0.15" />
+          <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.15" />
+        </Transitions>
+      </Setter>
+    </Style>
+    <Style Selector="Button.card:pointerover">
+      <Setter Property="RenderTransform" Value="translateY(-4px)" />
+    </Style>
+    <Style Selector="Button.card:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F0171819" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Button.card:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#F01C1E1F" />
+    </Style>
+    <Style Selector="TextBlock.cardTitle">
+      <Setter Property="FontSize" Value="20" />
+      <Setter Property="Foreground" Value="#ECEAE1" />
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.cardText">
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="Foreground" Value="#8C8A82" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Margin" Value="0,6,0,0" />
+    </Style>
+    <Style Selector="TextBlock.cardArrow">
+      <Setter Property="Text" Value="»" />
+      <Setter Property="FontSize" Value="22" />
+      <Setter Property="Foreground" Value="#C9C7BF" />
+      <Setter Property="HorizontalAlignment" Value="Right" />
     </Style>
 
     <!-- модальные панели (создание профиля, настройки, ошибка) -->
@@ -150,6 +234,7 @@
     </Style>
   </Window.Styles>
 
+  <Panel>
   <Grid ColumnDefinitions="250,*">
 
     <!-- ============ САЙДБАР ============ -->
@@ -160,8 +245,8 @@
             <Border Width="62" Height="62" CornerRadius="6">
               <Border.Background>
                 <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
-                  <GradientStop Offset="0" Color="#D9D3B4" />
-                  <GradientStop Offset="1" Color="#6F6A52" />
+                  <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
+                  <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
                 </LinearGradientBrush>
               </Border.Background>
               <TextBlock Text="SPT" FontSize="20" FontWeight="Black" Foreground="#2A2A24"
@@ -177,15 +262,17 @@
     <Grid Grid.Column="1" RowDefinitions="Auto,*,Auto" ClipToBounds="True">
       <Grid.Background>
         <RadialGradientBrush Center="70%,0%" GradientOrigin="70%,0%" RadiusX="80%" RadiusY="90%">
-          <GradientStop Offset="0" Color="#22352F" />
+          <GradientStop Offset="0" Color="{DynamicResource T.Glow}" />
           <GradientStop Offset="1" Color="#0D0E0F" />
         </RadialGradientBrush>
       </Grid.Background>
 
-      <!-- фон-картинка (background.jpg/png/webp рядом с exe) + затемнение -->
+      <!-- фон-картинка (background.jpg/png/webp рядом с exe) + подкраска темы + затемнение -->
       <Image x:Name="BackgroundImage" Grid.RowSpan="3" Stretch="UniformToFill"
              HorizontalAlignment="Center" VerticalAlignment="Top"
              IsVisible="False" IsHitTestVisible="False" />
+      <Border x:Name="BackgroundTint" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False"
+              Background="{DynamicResource T.Tint}" />
       <Border x:Name="BackgroundShade" Grid.RowSpan="3" IsVisible="False" IsHitTestVisible="False">
         <Border.Background>
           <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
@@ -200,7 +287,7 @@
 
       <!-- ВЕРХНЯЯ ПОЛОСА: аккаунт -->
       <Button x:Name="AccountButton" Grid.Row="0" Classes="account"
-              HorizontalAlignment="Right" Margin="0,18,34,0">
+              HorizontalAlignment="Right" Margin="0,40,34,0">
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="accountMenu">
             <StackPanel Width="360">
@@ -215,7 +302,7 @@
                       <Border Grid.Column="1" Width="38" Height="38" CornerRadius="3"
                               Background="#2E302C" Margin="0,0,14,0">
                         <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
-                                   Foreground="#C9C29A" HorizontalAlignment="Center"
+                                   Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center"
                                    VerticalAlignment="Center" />
                       </Border>
                       <StackPanel Grid.Column="2" VerticalAlignment="Center">
@@ -265,19 +352,117 @@
         </StackPanel>
       </Button>
 
+      <!-- ЦЕНТР: карточки вместо новостей -->
+      <UniformGrid x:Name="HomePanel" Grid.Row="1" Columns="3" IsVisible="False"
+                   Margin="64,10,46,10" MaxWidth="1150" HorizontalAlignment="Left" VerticalAlignment="Center">
+
+        <!-- SPT Forge -->
+        <Button x:Name="ForgeCard" Classes="card" Margin="0,0,18,0">
+          <Grid RowDefinitions="150,*">
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop}" />
+                  <GradientStop Offset="1" Color="#121314" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                <TextBlock Text="⚒" FontSize="56" Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
+                <TextBlock Text="SPT FORGE" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,*,Auto">
+              <TextBlock Classes="cardTitle" Text="{DynamicResource L.cardForgeTitle}" />
+              <TextBlock Grid.Row="1" Classes="cardText" Text="{DynamicResource L.cardForgeText}" />
+              <TextBlock Grid.Row="2" Classes="cardArrow" />
+            </Grid>
+          </Grid>
+        </Button>
+
+        <!-- текущий профиль -->
+        <Button x:Name="ProfileCard" Classes="card" Margin="0,0,18,0">
+          <Grid RowDefinitions="150,*">
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="{DynamicResource T.CardTop2}" />
+                  <GradientStop Offset="1" Color="#131414" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                <Border Width="74" Height="74" CornerRadius="4" HorizontalAlignment="Center">
+                  <Border.Background>
+                    <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                      <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
+                      <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
+                    </LinearGradientBrush>
+                  </Border.Background>
+                  <TextBlock x:Name="ProfileCardInitial" Text="?" FontSize="34" FontWeight="Black"
+                             Foreground="#2A2A24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock x:Name="ProfileCardSide" Classes="accent" FontSize="13" FontWeight="SemiBold"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,Auto,Auto,*,Auto">
+              <TextBlock x:Name="ProfileCardName" Classes="cardTitle" />
+              <TextBlock x:Name="ProfileCardSub" Grid.Row="1" Classes="cardText" TextWrapping="NoWrap"
+                         TextTrimming="CharacterEllipsis" />
+              <StackPanel Grid.Row="2" Spacing="5" Margin="0,10,0,0">
+                <ProgressBar x:Name="ProfileCardXpBar" Height="4" MinHeight="4" Minimum="0" Maximum="100"
+                             Foreground="{DynamicResource T.Accent}" Background="#2A2C2D" CornerRadius="2" />
+                <TextBlock x:Name="ProfileCardXp" Classes="muted" FontSize="12" />
+              </StackPanel>
+              <TextBlock Grid.Row="4" Classes="cardArrow" />
+            </Grid>
+          </Grid>
+        </Button>
+
+        <!-- GitHub -->
+        <Button x:Name="GithubCard" Classes="card">
+          <Grid RowDefinitions="150,*">
+            <Border>
+              <Border.Background>
+                <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
+                  <GradientStop Offset="0" Color="#24272C" />
+                  <GradientStop Offset="1" Color="#121314" />
+                </LinearGradientBrush>
+              </Border.Background>
+              <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="4">
+                <TextBlock Text="&lt;/&gt;" FontFamily="Consolas" FontSize="50" FontWeight="Bold"
+                           Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center" />
+                <TextBlock Text="GITHUB" FontSize="15" FontWeight="Bold" Foreground="#E4E2D9"
+                           HorizontalAlignment="Center" />
+              </StackPanel>
+            </Border>
+            <Grid Grid.Row="1" Margin="20,16,20,12" RowDefinitions="Auto,*,Auto">
+              <TextBlock Classes="cardTitle" Text="{DynamicResource L.cardGithubTitle}" />
+              <TextBlock Grid.Row="1" Classes="cardText" Text="{DynamicResource L.cardGithubText}" />
+              <TextBlock Grid.Row="2" Classes="cardArrow" />
+            </Grid>
+          </Grid>
+        </Button>
+      </UniformGrid>
+
       <!-- ЦЕНТР: оверлеи -->
 
       <!-- загрузка / запуск сервера -->
       <StackPanel x:Name="LoadingPanel" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
                   Spacing="18" MaxWidth="760">
         <TextBlock x:Name="LoadingTitle" FontSize="26" Foreground="#E8E6DD" HorizontalAlignment="Center" />
-        <ProgressBar IsIndeterminate="True" Width="380" Foreground="#C9C29A" />
+        <ProgressBar IsIndeterminate="True" Width="380" Foreground="{DynamicResource T.Accent}" />
         <TextBlock x:Name="LoadingDetail" Classes="muted" FontSize="13" HorizontalAlignment="Center"
                    TextTrimming="CharacterEllipsis" />
       </StackPanel>
 
+      <!-- затемнение под модальными окнами: они лежат поверх всего, а не только средней области -->
+      <Border x:Name="ModalBackdrop" Grid.Row="0" Grid.RowSpan="3" ZIndex="10" IsVisible="False"
+              Background="#C00A0B0C" />
+
       <!-- ошибка -->
-      <Border x:Name="ErrorPanel" Grid.Row="1" Classes="modal" IsVisible="False" MaxWidth="760"
+      <Border x:Name="ErrorPanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" MaxWidth="760"
               Background="#F01A1615" BorderBrush="#6B2C1E">
         <StackPanel Spacing="18">
           <TextBlock Text="{DynamicResource L.errTitle}" FontSize="24" Classes="accent" FontWeight="SemiBold" />
@@ -290,7 +475,8 @@
       </Border>
 
       <!-- создание профиля -->
-      <Border x:Name="CreatePanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="520">
+      <Border x:Name="CreatePanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" Width="520">
         <StackPanel Spacing="14">
           <TextBlock Text="{DynamicResource L.createTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD" />
           <TextBlock Text="{DynamicResource L.createLoginHint}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
@@ -307,13 +493,20 @@
       </Border>
 
       <!-- настройки -->
-      <Border x:Name="SettingsPanel" Grid.Row="1" Classes="modal" IsVisible="False" Width="560">
+      <Border x:Name="SettingsPanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" Width="600">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
         <StackPanel Spacing="12">
           <TextBlock Text="{DynamicResource L.settingsTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD"
                      Margin="0,0,0,6" />
 
-          <TextBlock Text="{DynamicResource L.language}" Classes="muted" FontSize="13" />
-          <ComboBox x:Name="LanguageBox" HorizontalAlignment="Stretch" FontSize="16" />
+          <!-- язык и тема в одну строку -->
+          <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto" RowSpacing="12">
+            <TextBlock Text="{DynamicResource L.language}" Classes="muted" FontSize="13" />
+            <TextBlock Grid.Column="2" Text="{DynamicResource L.theme}" Classes="muted" FontSize="13" />
+            <ComboBox x:Name="LanguageBox" Grid.Row="1" HorizontalAlignment="Stretch" FontSize="16" />
+            <ComboBox x:Name="ThemeBox" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Stretch" FontSize="16" />
+          </Grid>
 
           <TextBlock Text="{DynamicResource L.serverAddress}" Classes="muted" FontSize="13" Margin="0,4,0,0" />
           <TextBox x:Name="ServerAddressBox" FontSize="16" />
@@ -333,13 +526,14 @@
                     Content="{DynamicResource L.save}" />
           </Grid>
         </StackPanel>
+        </ScrollViewer>
       </Border>
 
       <!-- ============ НИЖНЯЯ ПАНЕЛЬ ============ -->
       <Grid Grid.Row="2" Margin="64,24,40,34" ColumnDefinitions="*,Auto">
         <!-- лого-картинка (logo.png рядом с exe), иначе текстовое -->
         <Image x:Name="LogoImage" Grid.Column="0" IsVisible="False" Stretch="Uniform"
-               MaxHeight="190" MaxWidth="620" Margin="0,0,24,0"
+               MaxHeight="190" MaxWidth="620" Margin="0,0,32,4"
                HorizontalAlignment="Left" VerticalAlignment="Bottom" />
         <StackPanel x:Name="LogoText" Grid.Column="0" VerticalAlignment="Bottom">
           <TextBlock Text="ESCAPE FROM" FontSize="40" FontWeight="Black" Foreground="#9FA8A6" />
@@ -356,7 +550,7 @@
 
           <Border Background="#E6121314" BorderBrush="#26292A" BorderThickness="1" Padding="22,18">
             <Grid ColumnDefinitions="Auto,Auto">
-              <StackPanel Grid.Column="0" Spacing="8" VerticalAlignment="Center" Margin="0,0,40,0" MinWidth="300">
+              <StackPanel Grid.Column="0" Spacing="8" VerticalAlignment="Center" Margin="0,0,28,0" MinWidth="250">
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{DynamicResource L.gameVersion}" Classes="label" FontSize="16" />
                   <TextBlock x:Name="GameVersionText" Classes="muted" FontSize="16" Text="—" />
@@ -372,11 +566,71 @@
                 <TextBlock x:Name="StatusText" Classes="accent" FontSize="13" MaxWidth="340"
                            TextWrapping="Wrap" IsVisible="False" />
               </StackPanel>
-              <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False" />
+              <Button x:Name="PlayButton" Grid.Column="1" Classes="play" IsEnabled="False">
+                <Grid Classes="playBody">
+                  <!-- основа: светлый градиент цвета темы -->
+                  <Border CornerRadius="3">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="{DynamicResource T.BtnTop}" />
+                        <GradientStop Offset="1" Color="{DynamicResource T.BtnBottom}" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <!-- дымка над горизонтом -->
+                  <Border CornerRadius="3">
+                    <Border.Background>
+                      <RadialGradientBrush Center="50%,60%" GradientOrigin="50%,60%" RadiusX="70%" RadiusY="55%">
+                        <GradientStop Offset="0" Color="#66FFFFFF" />
+                        <GradientStop Offset="1" Color="#00FFFFFF" />
+                      </RadialGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <!-- земля внизу -->
+                  <Border CornerRadius="3">
+                    <Border.Background>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0.68" Color="#00000000" />
+                        <GradientStop Offset="1" Color="#33000000" />
+                      </LinearGradientBrush>
+                    </Border.Background>
+                  </Border>
+                  <!-- силуэт солдата из лого «Тушонки» -->
+                  <Image Source="/assets/play-soldier.png" Height="74" Stretch="Uniform"
+                         HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="22,0,0,-2" Opacity="0.32" />
+                  <!-- подсветка при наведении -->
+                  <Border Classes="playGlow" CornerRadius="3" Background="#2EFFFFFF" />
+                  <!-- тонкая светлая кромка сверху и тёмная снизу -->
+                  <Border CornerRadius="3" BorderThickness="0,1,0,1">
+                    <Border.BorderBrush>
+                      <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                        <GradientStop Offset="0" Color="#99FFFFFF" />
+                        <GradientStop Offset="1" Color="#40000000" />
+                      </LinearGradientBrush>
+                    </Border.BorderBrush>
+                  </Border>
+                  <TextBlock x:Name="PlayText" FontSize="34" FontWeight="SemiBold"
+                             Foreground="{DynamicResource T.BtnText}" Margin="40,0,0,2"
+                             HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Effect>
+                      <DropShadowEffect OffsetX="0" OffsetY="1" BlurRadius="0" Color="#B3FFFFFF" Opacity="1" />
+                    </TextBlock.Effect>
+                  </TextBlock>
+                </Grid>
+              </Button>
             </Grid>
           </Border>
         </StackPanel>
       </Grid>
     </Grid>
   </Grid>
+
+  <!-- ШАПКА ОКНА: за неё таскаем окно, справа свернуть и закрыть -->
+  <Grid x:Name="TitleBar" Height="32" VerticalAlignment="Top" Background="Transparent" ColumnDefinitions="*,Auto">
+    <StackPanel Grid.Column="1" Orientation="Horizontal">
+      <Button x:Name="MinimizeButton" Classes="winbtn" Content="—" ToolTip.Tip="{DynamicResource L.minimize}" />
+      <Button x:Name="CloseButton" Classes="winbtn close" Content="✕" ToolTip.Tip="{DynamicResource L.close}" />
+    </StackPanel>
+  </Grid>
+  </Panel>
 </Window>

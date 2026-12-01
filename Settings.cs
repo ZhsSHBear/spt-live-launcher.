@@ -21,8 +21,11 @@ public sealed class Settings
 
     public string? LastProfile { get; set; }
 
-    /// <summary>"ru" / "en". Пусто = по языку винды.</summary>
+    /// <summary>"ru" / "en" / "de" / "zh". Пусто = по языку винды.</summary>
     public string? Language { get; set; }
+
+    /// <summary>Цветовая тема: "teal" / "classic" / "midnight".</summary>
+    public string Theme { get; set; } = "teal";
 
     private static readonly JsonSerializerOptions Json = new() { WriteIndented = true };
 

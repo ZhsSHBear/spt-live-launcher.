@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.Reflection;
 using Avalonia.Controls;
@@ -26,6 +26,12 @@ public partial class MainWindow : Window
     private bool _busy;
     private bool _gameRunning;
     private bool _suppressSelection;
+    private bool _ownershipMissing;
+
+    /// <summary>Предупреждение для строки статуса: несовпадение версий важнее, потом — не нашли EFT в реестре.</summary>
+    private string? StartupWarning() =>
+        GameService.CheckVersionMismatch(_settings.ResolveGamePath(), _serverVersion)
+        ?? (_ownershipMissing ? Loc.T("errNoLegal") : null);
 
     public MainWindow()
     {
@@ -49,6 +55,21 @@ public partial class MainWindow : Window
         EditionBox.SelectionChanged += (_, _) => EditionDescription.Text =
             EditionBox.SelectedItem is string e && _editions.TryGetValue(e, out var d) ? d : "";
 
+        // своя шапка окна
+        TitleBar.PointerPressed += (_, e) =>
+        {
+            if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) BeginMoveDrag(e);
+        };
+        TitleBar.DoubleTapped += (_, _) =>
+            WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized;
+        MinimizeButton.Click += (_, _) => WindowState = WindowState.Minimized;
+        CloseButton.Click += (_, _) => Close();
+
+        // карточки в центре
+        ForgeCard.Click += (_, _) => OpenUrl(Links.Forge);
+        GithubCard.Click += (_, _) => OpenUrl(Links.GitHub);
+        ProfileCard.Click += (_, _) => AccountButton.Flyout?.ShowAt(AccountButton);
+
         OpenConfigButton.Click += (_, _) => OpenTextFile(Settings.FilePath);
         CancelSettingsButton.Click += (_, _) => LeaveSettings();
         SaveSettingsButton.Click += async (_, _) => await SaveSettingsAsync();
@@ -67,6 +88,10 @@ public partial class MainWindow : Window
 
     private async Task InitAsync()
     {
+#if DEBUG
+        // демо-режим для проверки интерфейса без сервера: SPTLL_DEMO=1 (только Debug-сборка)
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO") == "1") { LoadDemo(); return; }
+#endif
         _ready = false;
         UpdatePlayButton();
 
@@ -74,12 +99,8 @@ public partial class MainWindow : Window
         GameVersionText.Text = GameService.GetGameVersion(gamePath) ?? Loc.T("gameNotFound");
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
 
-        if (!GameService.HasLegalCopy())
-        {
-            SetServerState(ServerState.Offline);
-            ShowError(Loc.T("errNoLegal"));
-            return;
-        }
+        // не блокируем: официальный лаунчер SPT реестр не проверяет, покупку проверяет установщик SPT
+        _ownershipMissing = !GameService.HasLegalCopy();
 
         SetServerState(ServerState.Connecting);
         ShowLoading(Loc.T("connectingTitle"));
@@ -106,6 +127,28 @@ public partial class MainWindow : Window
         }
     }
 
+#if DEBUG
+    private void LoadDemo()
+    {
+        _editions = new() { ["Standard"] = "Demo", ["Edge Of Darkness"] = "Demo" };
+        _profiles.Clear();
+        _profiles.Add(new MiniProfile { Username = "kent228", Nickname = "6767", Side = "Bear", CurrentLevel = 69,
+            PrevLevelExp = 1000, CurrentExp = 1640, NextLevelExp = 2000, Edition = "Edge Of Darkness", ProfileId = "demo1" });
+        _profiles.Add(new MiniProfile { Username = "test", Side = "unknown", Edition = "Standard", ProfileId = "demo2" });
+        SptVersionText.Text = "4.1.6";
+        GameVersionText.Text = "demo";
+        ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
+        _ready = true;
+        SetServerState(ServerState.Online);
+        SelectProfile(_profiles[0], save: false);
+        ShowMain();
+
+        // для проверки вёрстки: минимальный размер окна и открытые настройки
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_SMALL") == "1") { Width = MinWidth; Height = MinHeight; }
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_SETTINGS") == "1") ShowSettingsPanel();
+    }
+#endif
+
     private async Task RefreshAsync()
     {
         if (_api is null) return;
@@ -124,7 +167,7 @@ public partial class MainWindow : Window
 
         SelectProfile(_profiles.FirstOrDefault(p => p.Username == wanted) ?? _profiles.FirstOrDefault(), save: false);
 
-        SetStatus(GameService.CheckVersionMismatch(_settings.ResolveGamePath(), _serverVersion));
+        SetStatus(StartupWarning());
         UpdatePlayButton();
     }
 
@@ -177,6 +220,15 @@ public partial class MainWindow : Window
     {
         AccountName.Text = _current?.DisplayName ?? Loc.T("noProfile");
         AvatarText.Text = _current?.Initial ?? "?";
+
+        // карточка профиля в центре
+        ProfileCardInitial.Text = _current?.Initial ?? "?";
+        ProfileCardSide.Text = _current?.SideLabel ?? "";
+        ProfileCardName.Text = _current?.DisplayName ?? Loc.T("cardProfileEmpty");
+        ProfileCardSub.Text = _current is null ? Loc.T("cardProfileTitle") : $"{_current.Subtitle}  ·  {_current.Edition}";
+        var progress = _current?.HasCharacter == true ? _current.LevelProgress : 0;
+        ProfileCardXpBar.Value = progress;
+        ProfileCardXp.Text = _current?.HasCharacter == true ? Loc.F("cardProfileXp", (int)progress) : "";
     }
 
     private void SetServerState(ServerState state)
@@ -273,8 +325,7 @@ public partial class MainWindow : Window
         EditionBox.ItemsSource = _editions.Keys.ToList();
         EditionBox.SelectedItem = _editions.Keys.FirstOrDefault(k => k.Contains("Standard")) ?? _editions.Keys.FirstOrDefault();
 
-        HideOverlays();
-        CreatePanel.IsVisible = true;
+        ShowModal(CreatePanel);
         UsernameBox.Focus();
     }
 
@@ -328,13 +379,13 @@ public partial class MainWindow : Window
     {
         LanguageBox.ItemsSource = Loc.Languages.Select(l => l.Name).ToList();
         LanguageBox.SelectedIndex = Math.Max(0, Array.FindIndex(Loc.Languages, l => l.Code == Loc.Language));
+        FillThemeBox();
         ServerAddressBox.Text = _settings.ServerAddress;
         GamePathBox.Text = _settings.GamePath ?? "";
         MinimizeBox.IsChecked = _settings.MinimizeOnLaunch;
         StopServerBox.IsChecked = _settings.StopServerOnExit;
 
-        HideOverlays();
-        SettingsPanel.IsVisible = true;
+        ShowModal(SettingsPanel);
     }
 
     private async Task SaveSettingsAsync()
@@ -345,6 +396,10 @@ public partial class MainWindow : Window
 
         var languageChanged = language != Loc.Language;
         var addressChanged = address != _settings.ServerAddress;
+        var theme = AppTheme.Codes[Math.Max(0, ThemeBox.SelectedIndex)];
+
+        _settings.Theme = theme;
+        if (theme != AppTheme.Current) AppTheme.Apply(theme);
 
         _settings.Language = language;
         _settings.ServerAddress = address;
@@ -366,8 +421,16 @@ public partial class MainWindow : Window
         }
 
         GameVersionText.Text = GameService.GetGameVersion(_settings.ResolveGamePath()) ?? Loc.T("gameNotFound");
-        SetStatus(GameService.CheckVersionMismatch(_settings.ResolveGamePath(), _serverVersion));
+        SetStatus(StartupWarning());
         ShowMain();
+    }
+
+    private void FillThemeBox()
+    {
+        ThemeBox.ItemsSource = AppTheme.Codes
+            .Select(c => Loc.T("theme" + char.ToUpperInvariant(c[0]) + c[1..]))
+            .ToList();
+        ThemeBox.SelectedIndex = Math.Max(0, Array.IndexOf(AppTheme.Codes, AppTheme.Current));
     }
 
     private void LeaveSettings()
@@ -395,7 +458,17 @@ public partial class MainWindow : Window
     // ---------------------------------------------------------------- состояние экрана
 
     private void HideOverlays() =>
-        LoadingPanel.IsVisible = ErrorPanel.IsVisible = CreatePanel.IsVisible = SettingsPanel.IsVisible = false;
+        HomePanel.IsVisible = LoadingPanel.IsVisible = ErrorPanel.IsVisible =
+            CreatePanel.IsVisible = SettingsPanel.IsVisible = ModalBackdrop.IsVisible = false;
+
+    /// <summary>Модальное окно поверх всего лаунчера, под ним затемнённый главный экран.</summary>
+    private void ShowModal(Control panel)
+    {
+        HideOverlays();
+        HomePanel.IsVisible = _ready;
+        ModalBackdrop.IsVisible = true;
+        panel.IsVisible = true;
+    }
 
     private void ShowLoading(string title)
     {
@@ -407,16 +480,16 @@ public partial class MainWindow : Window
 
     private void ShowError(string text)
     {
-        HideOverlays();
         _lastError = text;
         ErrorText.Text = text;
-        ErrorPanel.IsVisible = true;
+        ShowModal(ErrorPanel);
         UpdatePlayButton();
     }
 
     private void ShowMain()
     {
         HideOverlays();
+        HomePanel.IsVisible = true;
         UpdatePlayButton();
     }
 
@@ -428,7 +501,7 @@ public partial class MainWindow : Window
 
     private void UpdatePlayButton()
     {
-        PlayButton.Content = Loc.T(_gameRunning ? "inGame" : "play");
+        PlayText.Text = Loc.T(_gameRunning ? "inGame" : "play");
         PlayButton.IsEnabled = _ready && !_busy && _current is not null;
     }
 
@@ -441,7 +514,7 @@ public partial class MainWindow : Window
         if (background is not null)
         {
             BackgroundImage.Source = background;
-            BackgroundImage.IsVisible = BackgroundShade.IsVisible = true;
+            BackgroundImage.IsVisible = BackgroundTint.IsVisible = BackgroundShade.IsVisible = true;
         }
 
         var logo = TryLoadImage("logo.png", "logo.webp");
@@ -488,6 +561,12 @@ public partial class MainWindow : Window
         {
             OpenPath(path);
         }
+    }
+
+    private static void OpenUrl(string url)
+    {
+        try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })?.Dispose(); }
+        catch { /* нет браузера по умолчанию — ну и ладно */ }
     }
 
     private static void OpenPath(string path)

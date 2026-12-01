@@ -44,6 +44,12 @@ public class MiniProfile
     public string SideLabel => Invalid ? Loc.T("sideBroken") :
         HasCharacter ? Side.ToUpperInvariant() : Loc.T("sideNone");
 
+    /// <summary>Прогресс текущего уровня в процентах (0–100).</summary>
+    [JsonIgnore]
+    public double LevelProgress => NextLevelExp > PrevLevelExp
+        ? Math.Clamp((CurrentExp - PrevLevelExp) * 100.0 / (NextLevelExp - PrevLevelExp), 0, 100)
+        : 0;
+
     [JsonIgnore]
     public string Subtitle => HasCharacter
         ? $"{Loc.F("level", CurrentLevel)}  ·  {Side.ToUpperInvariant()}"
