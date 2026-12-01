@@ -22,6 +22,9 @@ public sealed class SptApi : IDisposable
             // у локального сервера SPT самоподписанный сертификат
             ServerCertificateCustomValidationCallback = (_, _, _, _) => true,
             UseCookies = false,
+            // сервер локальный: системный прокси/VPN тут только мешает
+            // (иначе запрос к 127.0.0.1 может улететь в прокси и не вернуться)
+            UseProxy = false,
         };
         _http = new HttpClient(handler)
         {

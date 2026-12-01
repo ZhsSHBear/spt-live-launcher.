@@ -7,8 +7,11 @@ namespace SptLauncher.Services;
 /// <summary>Поднимает SPT.Server.exe в фоне и ждёт, пока он ответит на ping.</summary>
 public sealed partial class ServerManager
 {
+    private const int TailSize = 8;
+
     private Process? _process;
     private StreamWriter? _log;
+    private readonly Queue<string> _tail = new(); // последние строки консоли сервера для окна ошибки
 
     /// <summary>true, если сервер запустили мы (значит, нам его и гасить).</summary>
     public bool StartedByUs => _process is { HasExited: false };
@@ -44,17 +47,31 @@ public sealed partial class ServerManager
 
             if (_process is { HasExited: true })
                 throw new InvalidOperationException(
-                    Loc.F("errServerCrashed", _process.ExitCode, Settings.ServerLogPath));
+                    Loc.F("errServerCrashed", _process.ExitCode, Settings.ServerLogPath) + TailText());
 
             if (await api.PingAsync()) return;
             await Task.Delay(1000, ct);
         }
 
-        throw new TimeoutException(Loc.F("errServerTimeout", Settings.ServerLogPath));
+        // сервер висел в фоне ещё до нас и так и не ответил — скорее всего, завис с прошлого раза
+        if (alreadyBooting)
+            throw new TimeoutException(Loc.F("errServerStuck", processName + ".exe"));
+
+        throw new TimeoutException(Loc.F("errServerTimeout", Settings.ServerLogPath) + TailText());
+    }
+
+    private string TailText()
+    {
+        lock (_tail)
+        {
+            if (_tail.Count == 0) return "";
+            return "\n\n" + Loc.T("serverOutputTail") + "\n" + string.Join("\n", _tail);
+        }
     }
 
     private void Start(string serverExe, IProgress<string> progress)
     {
+        lock (_tail) _tail.Clear();
         _log = new StreamWriter(Settings.ServerLogPath, append: false, Encoding.UTF8) { AutoFlush = true };
 
         var psi = new ProcessStartInfo(serverExe)
@@ -76,7 +93,13 @@ public sealed partial class ServerManager
             if (e.Data is null) return;
             var line = AnsiRegex().Replace(e.Data, "");
             lock (_log) _log.WriteLine(line);
-            if (!string.IsNullOrWhiteSpace(line)) progress.Report(line);
+            if (string.IsNullOrWhiteSpace(line)) return;
+            lock (_tail)
+            {
+                _tail.Enqueue(line.Length > 200 ? line[..200] + "…" : line);
+                while (_tail.Count > TailSize) _tail.Dequeue();
+            }
+            progress.Report(line);
         }
 
         _process.OutputDataReceived += OnLine;
