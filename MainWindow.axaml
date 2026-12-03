@@ -515,6 +515,13 @@
           <TextBox x:Name="GamePathBox" FontSize="16" Watermark="{DynamicResource L.gamePathAuto}" />
 
           <CheckBox x:Name="MinimizeBox" Content="{DynamicResource L.minimizeOnLaunch}" FontSize="15" Margin="0,6,0,0" />
+          <CheckBox x:Name="CloseToTrayBox" Content="{DynamicResource L.closeToTray}" FontSize="15" />
+          <StackPanel Orientation="Horizontal" Spacing="20">
+            <TextBlock Text="{DynamicResource L.cardsLabel}" FontSize="15" VerticalAlignment="Center" />
+            <CheckBox x:Name="ShowForgeCardBox" Content="{DynamicResource L.showForgeCard}" FontSize="15" />
+            <CheckBox x:Name="ShowProfileCardBox" Content="{DynamicResource L.showProfileCard}" FontSize="15" />
+            <CheckBox x:Name="ShowGithubCardBox" Content="{DynamicResource L.showGithubCard}" FontSize="15" />
+          </StackPanel>
           <CheckBox x:Name="StopServerBox" Content="{DynamicResource L.stopServerOnExit}" FontSize="15" />
 
           <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,12,0,0">

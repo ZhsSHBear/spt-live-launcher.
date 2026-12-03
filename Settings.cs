@@ -19,6 +19,14 @@ public sealed class Settings
 
     public bool MinimizeOnLaunch { get; set; } = true;
 
+    /// <summary>Крестик прячет лаунчер в трей вместо закрытия (сервер продолжает работать).</summary>
+    public bool CloseToTray { get; set; } = true;
+
+    /// <summary>Показывать карточки SPT Forge и GitHub на главном экране.</summary>
+    public bool ShowForgeCard { get; set; } = true;
+    public bool ShowProfileCard { get; set; } = true;
+    public bool ShowGithubCard { get; set; } = true;
+
     public string? LastProfile { get; set; }
 
     /// <summary>"ru" / "en" / "de" / "zh". Пусто = по языку винды.</summary>
@@ -32,6 +40,7 @@ public sealed class Settings
     public static string BaseDir => AppContext.BaseDirectory;
     public static string FilePath => Path.Combine(BaseDir, "SptLiveLauncher.json");
     public static string ServerLogPath => Path.Combine(BaseDir, "SptLiveLauncher-server.log");
+    public static string ErrorLogPath => Path.Combine(BaseDir, "SptLiveLauncher-error.log");
 
     public string ResolveGamePath() =>
         !string.IsNullOrWhiteSpace(GamePath)
@@ -52,12 +61,36 @@ public sealed class Settings
         return local;
     }
 
+    public const string DefaultAddress = "127.0.0.1:6969";
+
+    /// <summary>
+    /// Приводит адрес к виду «хост:порт»: убирает https:// и слэши, без порта добавляет 6969.
+    /// Иначе «127.0.0.1» превращается в https://127.0.0.1 (порт 443), и сервер не находится.
+    /// </summary>
+    public static string NormalizeAddress(string? address)
+    {
+        var a = (address ?? "").Trim();
+        foreach (var scheme in new[] { "https://", "http://" })
+            if (a.StartsWith(scheme, StringComparison.OrdinalIgnoreCase)) a = a[scheme.Length..];
+        a = a.TrimEnd('/');
+        if (a.Length == 0) return DefaultAddress;
+
+        var hasPort = a.StartsWith('[')
+            ? a.Contains("]:")                       // IPv6 в скобках: [::1]:6969
+            : a.Count(c => c == ':') == 1;           // host:port
+        return hasPort ? a : a + ":6969";
+    }
+
     public static Settings Load()
     {
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+            {
+                var loaded = JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+                loaded.ServerAddress = NormalizeAddress(loaded.ServerAddress);
+                return loaded;
+            }
         }
         catch
         {

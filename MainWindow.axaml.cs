@@ -77,11 +77,11 @@ public partial class MainWindow : Window
         UpdateAccount();
         SetServerState(ServerState.Connecting);
 
+        SetupTray();
+        SingleInstance.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(ShowFromTray));
+        ApplyCardVisibility();
         Opened += async (_, _) => await InitAsync();
-        Closing += (_, _) =>
-        {
-            if (_settings.StopServerOnExit && !_gameRunning) _server.Stop();
-        };
+        Closing += OnWindowClosing;
     }
 
     // ---------------------------------------------------------------- старт
@@ -257,7 +257,7 @@ public partial class MainWindow : Window
     private void OnMenuClose(object? sender, RoutedEventArgs e)
     {
         AccountButton.Flyout?.Hide();
-        Close();
+        ExitForReal();
     }
 
     // ---------------------------------------------------------------- игра
@@ -294,13 +294,16 @@ public partial class MainWindow : Window
             SetStatus(null);
             _gameRunning = true;
             UpdatePlayButton();
-            if (_settings.MinimizeOnLaunch) WindowState = WindowState.Minimized;
+            if (_settings.MinimizeOnLaunch)
+            {
+                if (_settings.CloseToTray) HideToTray();
+                else WindowState = WindowState.Minimized;
+            }
 
             await GameService.WaitForExitAsync();
 
             _gameRunning = false;
-            WindowState = WindowState.Normal;
-            Activate();
+            ShowFromTray();
             await RefreshSafeAsync();
         }
         catch (Exception ex)
@@ -383,6 +386,10 @@ public partial class MainWindow : Window
         ServerAddressBox.Text = _settings.ServerAddress;
         GamePathBox.Text = _settings.GamePath ?? "";
         MinimizeBox.IsChecked = _settings.MinimizeOnLaunch;
+        CloseToTrayBox.IsChecked = _settings.CloseToTray;
+        ShowForgeCardBox.IsChecked = _settings.ShowForgeCard;
+        ShowProfileCardBox.IsChecked = _settings.ShowProfileCard;
+        ShowGithubCardBox.IsChecked = _settings.ShowGithubCard;
         StopServerBox.IsChecked = _settings.StopServerOnExit;
 
         ShowModal(SettingsPanel);
@@ -391,7 +398,7 @@ public partial class MainWindow : Window
     private async Task SaveSettingsAsync()
     {
         var language = Loc.Languages[Math.Max(0, LanguageBox.SelectedIndex)].Code;
-        var address = string.IsNullOrWhiteSpace(ServerAddressBox.Text) ? "127.0.0.1:6969" : ServerAddressBox.Text.Trim();
+        var address = Settings.NormalizeAddress(ServerAddressBox.Text);
         var gamePath = string.IsNullOrWhiteSpace(GamePathBox.Text) ? null : GamePathBox.Text.Trim();
 
         var languageChanged = language != Loc.Language;
@@ -405,6 +412,11 @@ public partial class MainWindow : Window
         _settings.ServerAddress = address;
         _settings.GamePath = gamePath;
         _settings.MinimizeOnLaunch = MinimizeBox.IsChecked == true;
+        _settings.CloseToTray = CloseToTrayBox.IsChecked == true;
+        _settings.ShowForgeCard = ShowForgeCardBox.IsChecked == true;
+        _settings.ShowProfileCard = ShowProfileCardBox.IsChecked == true;
+        _settings.ShowGithubCard = ShowGithubCardBox.IsChecked == true;
+        ApplyCardVisibility();
         _settings.StopServerOnExit = StopServerBox.IsChecked == true;
         _settings.Save();
 
@@ -423,6 +435,22 @@ public partial class MainWindow : Window
         GameVersionText.Text = GameService.GetGameVersion(_settings.ResolveGamePath()) ?? Loc.T("gameNotFound");
         SetStatus(StartupWarning());
         ShowMain();
+    }
+
+    /// <summary>Карточки Forge и GitHub можно скрыть в настройках; оставшиеся растягиваются ровно.</summary>
+    private void ApplyCardVisibility()
+    {
+        ForgeCard.IsVisible = _settings.ShowForgeCard;
+        ProfileCard.IsVisible = _settings.ShowProfileCard;
+        GithubCard.IsVisible = _settings.ShowGithubCard;
+
+        var visible = new Control[] { ForgeCard, ProfileCard, GithubCard }.Where(c => c.IsVisible).ToList();
+        for (var i = 0; i < visible.Count; i++)
+            visible[i].Margin = i < visible.Count - 1 ? new Avalonia.Thickness(0, 0, 18, 0) : new Avalonia.Thickness(0);
+
+        // все карточки скрыты — главный экран просто чистый фон
+        HomePanel.Columns = Math.Max(1, visible.Count);
+        HomePanel.MaxWidth = 384 * Math.Max(1, visible.Count);
     }
 
     private void FillThemeBox()
@@ -445,6 +473,7 @@ public partial class MainWindow : Window
         SetServerState(_serverState);
         UpdateAccount();
         UpdatePlayButton();
+        UpdateTrayTexts();
         ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
 
         // перерисовать подписи профилей (Subtitle считается через Loc)
@@ -483,6 +512,14 @@ public partial class MainWindow : Window
         _lastError = text;
         ErrorText.Text = text;
         ShowModal(ErrorPanel);
+
+        // копия ошибки в файл — чтобы человек мог просто скопировать её в комментарий
+        try
+        {
+            File.WriteAllText(Settings.ErrorLogPath,
+                $"{DateTime.Now:yyyy-MM-dd HH:mm:ss}  SPT Live Launcher {LauncherVersionText.Text}\n\n{text}\n");
+        }
+        catch { /* нет прав на запись — не страшно */ }
         UpdatePlayButton();
     }
 

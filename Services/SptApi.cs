@@ -33,15 +33,38 @@ public sealed class SptApi : IDisposable
         };
     }
 
+    /// <summary>Почему последний ping не удался — показываем в окне ошибки, чтобы было видно причину.</summary>
+    public string? LastPingError { get; private set; }
+
     public async Task<bool> PingAsync()
     {
         try
         {
-            var r = await GetAsync<SptResponse<string>>("/launcher/v2/ping");
-            return r.Response == "Pong!";
+            using var resp = await _http.GetAsync("/launcher/v2/ping");
+            if (!resp.IsSuccessStatusCode)
+            {
+                LastPingError = $"HTTP {(int)resp.StatusCode} {resp.ReasonPhrase}";
+                return false;
+            }
+
+            var r = Deserialize<SptResponse<string>>(await resp.Content.ReadAsByteArrayAsync());
+            if (r.Response == "Pong!")
+            {
+                LastPingError = null;
+                return true;
+            }
+
+            LastPingError = $"unexpected answer: {r.Response}";
+            return false;
         }
-        catch
+        catch (Exception ex)
         {
+            // самая глубокая причина обычно самая понятная: «connection refused», ошибка TLS и т.п.
+            var inner = ex;
+            while (inner.InnerException is not null) inner = inner.InnerException;
+            LastPingError = inner == ex
+                ? $"{ex.GetType().Name}: {ex.Message}"
+                : $"{ex.GetType().Name}: {ex.Message} → {inner.GetType().Name}: {inner.Message}";
             return false;
         }
     }

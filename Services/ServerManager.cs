@@ -53,11 +53,13 @@ public sealed partial class ServerManager
             await Task.Delay(1000, ct);
         }
 
+        var pingError = api.LastPingError is null ? "" : "\n\n" + Loc.F("lastPingError", api.LastPingError);
+
         // сервер висел в фоне ещё до нас и так и не ответил — скорее всего, завис с прошлого раза
         if (alreadyBooting)
-            throw new TimeoutException(Loc.F("errServerStuck", processName + ".exe"));
+            throw new TimeoutException(Loc.F("errServerStuck", processName + ".exe") + pingError);
 
-        throw new TimeoutException(Loc.F("errServerTimeout", Settings.ServerLogPath) + TailText());
+        throw new TimeoutException(Loc.F("errServerTimeout", Settings.ServerLogPath) + pingError + TailText());
     }
 
     private string TailText()
