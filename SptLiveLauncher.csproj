@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SptLauncher</RootNamespace>
     <AssemblyName>SPT.LiveLauncher</AssemblyName>
-    <Version>1.4.1</Version>
+    <Version>1.5.0</Version>
     <ApplicationIcon>assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>

@@ -50,6 +50,14 @@ public sealed partial class ServerManager
                     Loc.F("errServerCrashed", _process.ExitCode, Settings.ServerLogPath) + TailText());
 
             if (await api.PingAsync()) return;
+
+            // ждали чужой «висящий» сервер, а он закрылся — запускаем свой, а не ждём впустую
+            if (_process is null && Process.GetProcessesByName(processName).Length == 0 && File.Exists(serverExe))
+            {
+                alreadyBooting = false;
+                Start(serverExe, progress);
+            }
+
             await Task.Delay(1000, ct);
         }
 
@@ -117,7 +125,12 @@ public sealed partial class ServerManager
         try
         {
             if (_process is { HasExited: false })
+            {
                 _process.Kill(entireProcessTree: true);
+                // ждём, пока Windows реально закроет процесс: иначе сразу после остановки
+                // лаунчер увидит «SPT.Server ещё висит» и не запустит новый
+                _process.WaitForExit(10000);
+            }
         }
         catch
         {

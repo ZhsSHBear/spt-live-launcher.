@@ -57,6 +57,11 @@ public sealed class SptApi : IDisposable
             LastPingError = $"unexpected answer: {r.Response}";
             return false;
         }
+        catch (TaskCanceledException)
+        {
+            LastPingError = Loc.T("pingTimeout");
+            return false;
+        }
         catch (Exception ex)
         {
             // самая глубокая причина обычно самая понятная: «connection refused», ошибка TLS и т.п.

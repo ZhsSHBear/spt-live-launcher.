@@ -1,6 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="using:SptLauncher"
+        xmlns:svc="using:SptLauncher.Services"
         x:Class="SptLauncher.MainWindow"
         Title="SPT Launcher"
         Width="1320" Height="780" MinWidth="1120" MinHeight="700"
@@ -108,6 +109,22 @@
       <Setter Property="Background" Value="#2A2C26" />
     </Style>
     <Style Selector="ListBox#ProfileMenuList ListBoxItem:selected Border.marker">
+      <Setter Property="Background" Value="{DynamicResource T.Accent}" />
+    </Style>
+
+    <!-- меню выбора сервера — так же, как меню профилей -->
+    <Style Selector="ListBox#ServerList ListBoxItem">
+      <Setter Property="Padding" Value="20,8" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox#ServerList ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#26292A" />
+    </Style>
+    <Style Selector="ListBox#ServerList ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="#2A2C26" />
+    </Style>
+    <Style Selector="ListBox#ServerList ListBoxItem:selected Border.marker">
       <Setter Property="Background" Value="{DynamicResource T.Accent}" />
     </Style>
 
@@ -317,6 +334,7 @@
               </ListBox>
               <Button Classes="menu" Click="OnMenuCreate" Content="{DynamicResource L.menuCreate}" />
               <Border Height="1" Background="#2E3133" Margin="0,6" />
+              <Button Classes="menu" Click="OnMenuMods" Content="{DynamicResource L.mods}" />
               <Button Classes="menu" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
               <Button Classes="menu" Click="OnMenuClose" Content="{DynamicResource L.menuClose}" />
               <Border Background="#151617" Padding="20,10" Margin="0,6,0,0">
@@ -470,6 +488,8 @@
           <StackPanel Orientation="Horizontal" Spacing="12">
             <Button x:Name="RetryButton" Classes="side" Width="180" Content="{DynamicResource L.retry}" />
             <Button Classes="side" Width="220" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
+            <Button x:Name="ErrorChangeServerButton" Classes="side" Padding="18,12" Click="OnErrorChangeServer"
+                    Content="{DynamicResource L.changeServer}" />
           </StackPanel>
         </StackPanel>
       </Border>
@@ -490,6 +510,135 @@
             <Button x:Name="ConfirmCreateButton" Classes="side primary" Width="180" Content="{DynamicResource L.create}" />
           </StackPanel>
         </StackPanel>
+      </Border>
+
+      <!-- добавить сервер (сервер кента для Fika) -->
+      <Border x:Name="AddServerPanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" Width="520">
+        <StackPanel Spacing="12">
+          <TextBlock Text="{DynamicResource L.addServerTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD" />
+          <TextBlock Text="{DynamicResource L.addServerHint}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+          <TextBlock Text="{DynamicResource L.serverAddrLabel}" Classes="muted" FontSize="13" Margin="0,4,0,0" />
+          <TextBox x:Name="ServerAddrBox" Watermark="26.12.34.56:6969" FontSize="16" />
+          <TextBlock Text="{DynamicResource L.serverName}" Classes="muted" FontSize="13" Margin="0,4,0,0" />
+          <TextBox x:Name="ServerNameBox" Watermark="{DynamicResource L.serverNameWatermark}" FontSize="16" MaxLength="40" />
+          <TextBlock x:Name="AddServerError" Classes="accent" FontSize="14" TextWrapping="Wrap" IsVisible="False" />
+          <StackPanel Orientation="Horizontal" Spacing="12" HorizontalAlignment="Right" Margin="0,8,0,0">
+            <Button x:Name="CancelAddServerButton" Classes="side" Width="140" Content="{DynamicResource L.cancel}" />
+            <Button x:Name="ConfirmAddServerButton" Classes="side primary" Width="180" Content="{DynamicResource L.add}" />
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- хостинг для кентов -->
+      <Border x:Name="HostPanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" Width="660">
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{DynamicResource L.hostTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD" />
+            <TextBlock x:Name="FikaStatusText" FontSize="14" TextWrapping="Wrap" />
+
+            <TextBlock Text="{DynamicResource L.hostStep1}" FontSize="16" FontWeight="SemiBold" Foreground="#E4E2D9" Margin="0,8,0,0" />
+            <TextBlock x:Name="HostConfigText" FontSize="14" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <Button x:Name="OpenHostButton" Classes="side primary" Content="{DynamicResource L.hostOpenButton}" Padding="18,10" />
+              <Button x:Name="RestartServerButton" Classes="side" Content="{DynamicResource L.hostRestart}" Padding="18,10" />
+            </StackPanel>
+            <TextBlock x:Name="HostOpenedText" Classes="muted" FontSize="13" TextWrapping="Wrap" IsVisible="False" />
+
+            <TextBlock Text="{DynamicResource L.hostStep2}" FontSize="16" FontWeight="SemiBold" Foreground="#E4E2D9" Margin="0,8,0,0" />
+            <TextBlock Text="{DynamicResource L.hostAddrHint}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+            <ItemsControl x:Name="HostAddressList">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="local:HostAddress">
+                  <Grid ColumnDefinitions="*,Auto" Margin="0,2">
+                    <StackPanel VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Value}" FontSize="16" Foreground="#ECEAE1" />
+                      <TextBlock Text="{Binding Label}" Classes="muted" FontSize="12" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Classes="side" Padding="14,6" FontSize="14" Content="{DynamicResource L.copy}"
+                            Tag="{Binding Value}" Click="OnCopyAddress" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button x:Name="PublicIpButton" Classes="link" Content="{DynamicResource L.publicIpButton}" FontSize="14" />
+
+            <TextBlock Text="{DynamicResource L.hostStep3}" FontSize="16" FontWeight="SemiBold" Foreground="#E4E2D9" Margin="0,8,0,0" />
+            <TextBlock Text="{DynamicResource L.hostPortsText}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+
+            <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,12,0,0">
+              <Button x:Name="FikaGuideButton" Classes="link" Content="{DynamicResource L.fikaWiki}" FontSize="14"
+                      VerticalAlignment="Center" />
+              <Button x:Name="CloseHostButton" Grid.Column="2" Classes="side" Width="140" Content="{DynamicResource L.close}" />
+            </Grid>
+          </StackPanel>
+        </ScrollViewer>
+      </Border>
+
+      <!-- моды: серверные и клиентские, вкл/выкл -->
+      <Border x:Name="ModsPanel" Grid.Row="0" Grid.RowSpan="3" ZIndex="11" Margin="24"
+              Classes="modal" IsVisible="False" Width="780">
+        <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto" RowSpacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{DynamicResource L.mods}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD"
+                       VerticalAlignment="Center" />
+            <TextBox x:Name="ModsSearchBox" Grid.Column="1" Width="240" FontSize="14"
+                     Watermark="{DynamicResource L.modsSearch}" />
+          </Grid>
+
+          <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="10">
+            <Button x:Name="ModsServerTab" Classes="side" Padding="18,9" FontSize="15" />
+            <Button x:Name="ModsClientTab" Classes="side" Padding="18,9" FontSize="15" />
+          </StackPanel>
+
+          <Border x:Name="ModsWarning" Grid.Row="2" Background="#2A1E14" BorderBrush="#5A3A1E" BorderThickness="1"
+                  Padding="14,10" IsVisible="False">
+            <Grid ColumnDefinitions="*,Auto">
+              <TextBlock x:Name="ModsWarningText" FontSize="14" TextWrapping="Wrap" VerticalAlignment="Center"
+                         Foreground="#E8C9A0" />
+              <Button x:Name="ModsStopServerButton" Grid.Column="1" Classes="side" Padding="14,6" FontSize="14"
+                      Margin="12,0,0,0" VerticalAlignment="Center" Content="{DynamicResource L.modsStopServer}" />
+            </Grid>
+          </Border>
+
+          <TextBlock x:Name="ModsHintText" Grid.Row="3" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+
+          <Border Grid.Row="4" Background="#0F1011" BorderBrush="#26292A" BorderThickness="1">
+            <Panel>
+              <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="ModsList" Margin="12,6">
+                  <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="svc:ModEntry">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" Opacity="{Binding RowOpacity}">
+                        <CheckBox IsChecked="{Binding IsEnabled, Mode=OneWay}" IsEnabled="{Binding CanToggle}"
+                                  Tag="{Binding}" Click="OnModToggle" VerticalAlignment="Center" />
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,12,0">
+                          <TextBlock Text="{Binding Name}" FontSize="16" Foreground="#ECEAE1"
+                                     TextTrimming="CharacterEllipsis" />
+                          <TextBlock Text="{Binding Details}" Classes="muted" FontSize="12"
+                                     TextTrimming="CharacterEllipsis" IsVisible="{Binding HasDetails}" />
+                        </StackPanel>
+                        <TextBlock Grid.Column="2" Text="{DynamicResource L.modsCore}" Classes="accent" FontSize="12"
+                                   VerticalAlignment="Center" IsVisible="{Binding IsLocked}" />
+                      </Grid>
+                    </DataTemplate>
+                  </ItemsControl.ItemTemplate>
+                </ItemsControl>
+              </ScrollViewer>
+              <TextBlock x:Name="ModsEmptyText" Text="{DynamicResource L.modsEmpty}" Classes="muted" FontSize="15"
+                         HorizontalAlignment="Center" Margin="0,40" IsVisible="False" />
+            </Panel>
+          </Border>
+
+          <Grid Grid.Row="5" ColumnDefinitions="Auto,Auto,*,Auto">
+            <Button x:Name="ModsOpenFolderButton" Classes="link" Content="{DynamicResource L.modsOpenFolder}"
+                    FontSize="14" VerticalAlignment="Center" />
+            <Button x:Name="ModsRefreshButton" Grid.Column="1" Classes="link" Content="{DynamicResource L.refresh}"
+                    FontSize="14" VerticalAlignment="Center" Margin="18,0,0,0" />
+            <Button x:Name="CloseModsButton" Grid.Column="3" Classes="side" Width="140" Content="{DynamicResource L.close}" />
+          </Grid>
+        </Grid>
       </Border>
 
       <!-- настройки -->
@@ -550,6 +699,7 @@
 
         <StackPanel Grid.Column="1" Spacing="12" VerticalAlignment="Bottom">
           <StackPanel Orientation="Horizontal" Spacing="18" HorizontalAlignment="Left" Margin="2,0,0,0">
+            <Button x:Name="OpenModsButton" Classes="link" Content="{DynamicResource L.mods}" />
             <Button x:Name="RefreshButton" Classes="link" Content="{DynamicResource L.refresh}" />
             <Button x:Name="OpenGameFolderButton" Classes="link" Content="{DynamicResource L.gameFolder}" />
             <Button x:Name="OpenLogButton" Classes="link" Content="{DynamicResource L.serverLog}" />
@@ -568,7 +718,39 @@
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Spacing="6">
                   <TextBlock Text="{DynamicResource L.server}" Classes="label" FontSize="16" />
-                  <TextBlock x:Name="ServerStatusText" Classes="accent" FontSize="16" />
+                  <Button x:Name="ServerButton" Classes="link" Padding="0" FontSize="16" Cursor="Hand">
+                    <Button.Flyout>
+                      <Flyout Placement="TopEdgeAlignedLeft" FlyoutPresenterClasses="accountMenu">
+                        <StackPanel Width="380">
+                          <TextBlock Text="{DynamicResource L.servers}" Classes="muted" FontSize="13"
+                                     FontWeight="SemiBold" Margin="20,14,20,6" />
+                          <ListBox x:Name="ServerList" Background="Transparent" SelectionMode="Single" MaxHeight="300">
+                            <ListBox.ItemTemplate>
+                              <DataTemplate x:DataType="local:ServerChoice">
+                                <Grid ColumnDefinitions="Auto,*,Auto">
+                                  <Border Classes="marker" Width="3" Margin="-20,-8,14,-8" Background="Transparent" />
+                                  <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Title}" FontSize="16" Foreground="#ECEAE1"
+                                               TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Text="{Binding Address}" Classes="muted" FontSize="12" />
+                                  </StackPanel>
+                                  <Button Grid.Column="2" Classes="link" Content="✕" FontSize="14" Padding="10,4"
+                                          Tag="{Binding Address}" IsVisible="{Binding CanDelete}" Click="OnDeleteServer" />
+                                </Grid>
+                              </DataTemplate>
+                            </ListBox.ItemTemplate>
+                          </ListBox>
+                          <Button Classes="menu" Click="OnAddServer" Content="{DynamicResource L.addServer}" />
+                          <Border Height="1" Background="#2E3133" Margin="0,6" />
+                          <Button Classes="menu" Click="OnHosting" Content="{DynamicResource L.hosting}" Margin="0,0,0,8" />
+                        </StackPanel>
+                      </Flyout>
+                    </Button.Flyout>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                      <TextBlock x:Name="ServerStatusText" Classes="accent" FontSize="16" />
+                      <TextBlock Text="⌄" Classes="accent" FontSize="15" FontWeight="Bold" Margin="0,-6,0,0" />
+                    </StackPanel>
+                  </Button>
                 </StackPanel>
                 <TextBlock x:Name="StatusText" Classes="accent" FontSize="13" MaxWidth="340"
                            TextWrapping="Wrap" IsVisible="False" />

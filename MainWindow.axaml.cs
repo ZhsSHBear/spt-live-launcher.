@@ -78,6 +78,8 @@ public partial class MainWindow : Window
         SetServerState(ServerState.Connecting);
 
         SetupTray();
+        SetupServers();
+        SetupMods();
         SingleInstance.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(ShowFromTray));
         ApplyCardVisibility();
         Opened += async (_, _) => await InitAsync();
@@ -97,7 +99,7 @@ public partial class MainWindow : Window
 
         var gamePath = _settings.ResolveGamePath();
         GameVersionText.Text = GameService.GetGameVersion(gamePath) ?? Loc.T("gameNotFound");
-        ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
+        UpdateServerLabel();
 
         // не блокируем: официальный лаунчер SPT реестр не проверяет, покупку проверяет установщик SPT
         _ownershipMissing = !GameService.HasLegalCopy();
@@ -107,10 +109,13 @@ public partial class MainWindow : Window
         try
         {
             _api?.Dispose();
-            _api = new SptApi(_settings.ServerAddress);
+            _api = new SptApi(_settings.CurrentAddress);
 
             var progress = new Progress<string>(line => LoadingDetail.Text = line);
-            await _server.EnsureRunningAsync(_api, _settings.ResolveServerExe(), progress);
+            if (Net.IsThisPc(_settings.CurrentAddress))
+                await _server.EnsureRunningAsync(_api, _settings.ResolveServerExe(), progress);
+            else
+                await ConnectRemoteAsync();
 
             LoadingTitle.Text = Loc.T("loadingProfiles");
             await RefreshAsync();
@@ -137,7 +142,7 @@ public partial class MainWindow : Window
         _profiles.Add(new MiniProfile { Username = "test", Side = "unknown", Edition = "Standard", ProfileId = "demo2" });
         SptVersionText.Text = "4.1.6";
         GameVersionText.Text = "demo";
-        ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
+        UpdateServerLabel();
         _ready = true;
         SetServerState(ServerState.Online);
         SelectProfile(_profiles[0], save: false);
@@ -146,6 +151,13 @@ public partial class MainWindow : Window
         // для проверки вёрстки: минимальный размер окна и открытые настройки
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_SMALL") == "1") { Width = MinWidth; Height = MinHeight; }
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_SETTINGS") == "1") ShowSettingsPanel();
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_HOST") == "1") OnHosting(null, new RoutedEventArgs());
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_ADDSERVER") == "1") OnAddServer(null, new RoutedEventArgs());
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_MODS") is { Length: > 0 } side)
+        {
+            _modsSide = side == "server" ? Services.ModSide.Server : Services.ModSide.Client;
+            ShowModsPanel();
+        }
     }
 #endif
 
@@ -157,7 +169,9 @@ public partial class MainWindow : Window
         SptVersionText.Text = _serverVersion ?? "—";
         _editions = await _api.GetEditionsAsync();
 
-        var wanted = _current?.Username ?? _settings.LastProfile;
+        var wanted = _current?.Username
+                     ?? (_settings.LastProfiles.TryGetValue(_settings.CurrentAddress, out var last) ? last
+                         : _settings.SelectedRemote is null ? _settings.LastProfile : null);
         var list = await _api.GetProfilesAsync();
 
         _suppressSelection = true;
@@ -209,6 +223,7 @@ public partial class MainWindow : Window
         if (save && profile is not null)
         {
             _settings.LastProfile = profile.Username;
+            _settings.LastProfiles[_settings.CurrentAddress] = profile.Username;
             _settings.Save();
         }
 
@@ -288,9 +303,10 @@ public partial class MainWindow : Window
             var fresh = await _api.GetProfileAsync(profile.Username) ?? profile;
 
             _settings.LastProfile = profile.Username;
+            _settings.LastProfiles[_settings.CurrentAddress] = profile.Username;
             _settings.Save();
 
-            GameService.Launch(gamePath, fresh.ProfileId, _settings.ServerAddress);
+            GameService.Launch(gamePath, fresh.ProfileId, _settings.CurrentAddress);
             SetStatus(null);
             _gameRunning = true;
             UpdatePlayButton();
@@ -355,6 +371,7 @@ public partial class MainWindow : Window
             }
 
             _settings.LastProfile = username;
+            _settings.LastProfiles[_settings.CurrentAddress] = username;
             _settings.Save();
             _current = null;
             await RefreshAsync();
@@ -426,7 +443,11 @@ public partial class MainWindow : Window
             RefreshLocalizedTexts();
         }
 
-        if (addressChanged || !_ready)
+        RebuildServerChoices();
+        UpdateServerLabel();
+
+        // адрес локального сервера важен, только если сейчас выбран локальный
+        if ((addressChanged && _settings.SelectedRemote is null) || !_ready)
         {
             await InitAsync();
             return;
@@ -474,7 +495,8 @@ public partial class MainWindow : Window
         UpdateAccount();
         UpdatePlayButton();
         UpdateTrayTexts();
-        ServerStatusText.Text = $"{Loc.T("local")} ({_settings.ServerAddress})";
+        RebuildServerChoices();
+        UpdateServerLabel();
 
         // перерисовать подписи профилей (Subtitle считается через Loc)
         _suppressSelection = true;
@@ -488,7 +510,8 @@ public partial class MainWindow : Window
 
     private void HideOverlays() =>
         HomePanel.IsVisible = LoadingPanel.IsVisible = ErrorPanel.IsVisible =
-            CreatePanel.IsVisible = SettingsPanel.IsVisible = ModalBackdrop.IsVisible = false;
+            CreatePanel.IsVisible = SettingsPanel.IsVisible = AddServerPanel.IsVisible =
+            HostPanel.IsVisible = ModsPanel.IsVisible = ModalBackdrop.IsVisible = false;
 
     /// <summary>Модальное окно поверх всего лаунчера, под ним затемнённый главный экран.</summary>
     private void ShowModal(Control panel)

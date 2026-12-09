@@ -23,6 +23,23 @@ public sealed class Settings
     public bool CloseToTray { get; set; } = true;
 
     /// <summary>Показывать карточки SPT Forge и GitHub на главном экране.</summary>
+    /// <summary>Чужие серверы (Fika и т.п.). Локальный сервер — это ServerAddress, в список не входит.</summary>
+    public List<ServerEntry> Servers { get; set; } = [];
+
+    /// <summary>Адрес выбранного чужого сервера; пусто — локальный.</summary>
+    public string? SelectedServer { get; set; }
+
+    /// <summary>Последний профиль на каждом сервере (ключ — адрес).</summary>
+    public Dictionary<string, string> LastProfiles { get; set; } = [];
+
+    [System.Text.Json.Serialization.JsonIgnore]
+    public ServerEntry? SelectedRemote =>
+        SelectedServer is { } a ? Servers.FirstOrDefault(s => s.Address == a) : null;
+
+    /// <summary>Куда сейчас подключаемся: выбранный чужой сервер или локальный.</summary>
+    [System.Text.Json.Serialization.JsonIgnore]
+    public string CurrentAddress => SelectedRemote?.Address ?? ServerAddress;
+
     public bool ShowForgeCard { get; set; } = true;
     public bool ShowProfileCard { get; set; } = true;
     public bool ShowGithubCard { get; set; } = true;
