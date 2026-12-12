@@ -124,12 +124,22 @@ public sealed partial class ServerManager
     {
         try
         {
-            if (_process is { HasExited: false })
+            if (_process is { HasExited: false } p)
             {
-                _process.Kill(entireProcessTree: true);
-                // ждём, пока Windows реально закроет процесс: иначе сразу после остановки
-                // лаунчер увидит «SPT.Server ещё висит» и не запустит новый
-                _process.WaitForExit(10000);
+                // сначала по-хорошему: Ctrl+C, как если бы закрыли консоль сервера руками —
+                // сервер сам корректно завершается и не обрывает запись профилей
+                if (TrySoftStop(p, 10000))
+                {
+                    WriteLog("[launcher] server stopped gracefully (Ctrl+C)");
+                }
+                else if (!p.HasExited)
+                {
+                    WriteLog("[launcher] server did not stop on Ctrl+C, killing it");
+                    p.Kill(entireProcessTree: true);
+                    // ждём, пока Windows реально закроет процесс: иначе сразу после остановки
+                    // лаунчер увидит «SPT.Server ещё висит» и не запустит новый
+                    p.WaitForExit(10000);
+                }
             }
         }
         catch
@@ -144,6 +154,70 @@ public sealed partial class ServerManager
             _log = null;
         }
     }
+
+    private void WriteLog(string line)
+    {
+        try
+        {
+            if (_log is { } log) lock (log) log.WriteLine(line);
+        }
+        catch
+        {
+            // лог не критичен
+        }
+    }
+
+    /// <summary>
+    /// Шлёт серверу Ctrl+C в его (скрытую) консоль и ждёт, пока он закроется сам.
+    /// У лаунчера своей консоли нет, поэтому ненадолго цепляемся к консоли сервера.
+    /// </summary>
+    private static bool TrySoftStop(Process p, int timeoutMs)
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        if (GetConsoleWindow() != IntPtr.Zero) return false; // у нас самих есть консоль (запуск из терминала) — не трогаем
+
+        var ignoring = false;
+        try
+        {
+            if (!AttachConsole((uint)p.Id)) return false;
+            try
+            {
+                // сами Ctrl+C игнорируем, иначе он прибьёт и лаунчер
+                ignoring = SetConsoleCtrlHandler(IntPtr.Zero, true);
+                if (!GenerateConsoleCtrlEvent(CtrlCEvent, 0)) return false;
+            }
+            finally
+            {
+                FreeConsole();
+            }
+            return p.WaitForExit(timeoutMs);
+        }
+        catch
+        {
+            return false;
+        }
+        finally
+        {
+            if (ignoring) SetConsoleCtrlHandler(IntPtr.Zero, false);
+        }
+    }
+
+    private const uint CtrlCEvent = 0;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool AttachConsole(uint dwProcessId);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool FreeConsole();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool SetConsoleCtrlHandler(IntPtr handler, bool add);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool GenerateConsoleCtrlEvent(uint dwCtrlEvent, uint dwProcessGroupId);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll")]
+    private static extern IntPtr GetConsoleWindow();
 
     [GeneratedRegex(@"\x1B\[[0-9;]*[A-Za-z]")]
     private static partial Regex AnsiRegex();

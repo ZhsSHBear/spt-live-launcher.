@@ -128,6 +128,23 @@
       <Setter Property="Background" Value="{DynamicResource T.Accent}" />
     </Style>
 
+    <!-- список модов: строки без выделения, только подсветка при наведении -->
+    <Style Selector="ListBox#ModsList ListBoxItem">
+      <Setter Property="Padding" Value="12,4" />
+      <Setter Property="Margin" Value="0" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="ListBox#ModsList ListBoxItem:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#181A1B" />
+    </Style>
+    <Style Selector="ListBox#ModsList ListBoxItem:selected /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="ListBox#ModsList ListBoxItem:selected:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#181A1B" />
+    </Style>
+
     <!-- большая кнопка «Играть»: дымка, силуэт солдата, текст с тиснением -->
     <Style Selector="Button.play">
       <Setter Property="Width" Value="300" />
@@ -316,11 +333,14 @@
                   <DataTemplate x:DataType="local:MiniProfile">
                     <Grid ColumnDefinitions="Auto,Auto,*">
                       <Border Classes="marker" Width="3" Margin="-20,-9,14,-9" Background="Transparent" />
-                      <Border Grid.Column="1" Width="38" Height="38" CornerRadius="3"
+                      <Border Grid.Column="1" Width="38" Height="38" CornerRadius="3" ClipToBounds="True"
                               Background="#2E302C" Margin="0,0,14,0">
-                        <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
-                                   Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
+                        <Panel>
+                          <TextBlock Text="{Binding Initial}" FontSize="18" FontWeight="Bold"
+                                     Foreground="{DynamicResource T.Accent}" HorizontalAlignment="Center"
+                                     VerticalAlignment="Center" />
+                          <Image Source="{Binding Avatar}" IsVisible="{Binding HasAvatar}" Stretch="UniformToFill" />
+                        </Panel>
                       </Border>
                       <StackPanel Grid.Column="2" VerticalAlignment="Center">
                         <TextBlock Text="{Binding DisplayName}" FontSize="17" Foreground="#ECEAE1"
@@ -333,6 +353,9 @@
                 </ListBox.ItemTemplate>
               </ListBox>
               <Button Classes="menu" Click="OnMenuCreate" Content="{DynamicResource L.menuCreate}" />
+              <Button x:Name="AvatarMenuButton" Classes="menu" Click="OnMenuAvatar" Content="{DynamicResource L.menuAvatar}" />
+              <Button x:Name="AvatarRemoveMenuButton" Classes="menu" Click="OnMenuAvatarRemove"
+                      Content="{DynamicResource L.menuAvatarRemove}" IsVisible="False" />
               <Border Height="1" Background="#2E3133" Margin="0,6" />
               <Button Classes="menu" Click="OnMenuMods" Content="{DynamicResource L.mods}" />
               <Button Classes="menu" Click="OnMenuSettings" Content="{DynamicResource L.menuSettings}" />
@@ -348,15 +371,18 @@
         </Button.Flyout>
 
         <StackPanel Orientation="Horizontal" Spacing="14">
-          <Border Width="54" Height="54" CornerRadius="3">
+          <Border Width="54" Height="54" CornerRadius="3" ClipToBounds="True">
             <Border.Background>
               <LinearGradientBrush StartPoint="0%,0%" EndPoint="100%,100%">
                 <GradientStop Offset="0" Color="#4A4C43" />
                 <GradientStop Offset="1" Color="#23251F" />
               </LinearGradientBrush>
             </Border.Background>
-            <TextBlock x:Name="AvatarText" Text="?" FontSize="24" FontWeight="Bold" Foreground="#D9D3B4"
-                       HorizontalAlignment="Center" VerticalAlignment="Center" />
+            <Panel>
+              <TextBlock x:Name="AvatarText" Text="?" FontSize="24" FontWeight="Bold" Foreground="#D9D3B4"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+              <Image x:Name="AvatarImage" Stretch="UniformToFill" IsVisible="False" />
+            </Panel>
           </Border>
           <StackPanel VerticalAlignment="Center" Spacing="3">
             <TextBlock x:Name="AccountName" FontSize="19" FontWeight="Bold" Foreground="#ECEAE1"
@@ -409,15 +435,18 @@
                 </LinearGradientBrush>
               </Border.Background>
               <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
-                <Border Width="74" Height="74" CornerRadius="4" HorizontalAlignment="Center">
+                <Border Width="74" Height="74" CornerRadius="4" HorizontalAlignment="Center" ClipToBounds="True">
                   <Border.Background>
                     <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
                       <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
                       <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
                     </LinearGradientBrush>
                   </Border.Background>
-                  <TextBlock x:Name="ProfileCardInitial" Text="?" FontSize="34" FontWeight="Black"
-                             Foreground="#2A2A24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  <Panel>
+                    <TextBlock x:Name="ProfileCardInitial" Text="?" FontSize="34" FontWeight="Black"
+                               Foreground="#2A2A24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <Image x:Name="ProfileCardAvatar" Stretch="UniformToFill" IsVisible="False" />
+                  </Panel>
                 </Border>
                 <TextBlock x:Name="ProfileCardSide" Classes="accent" FontSize="13" FontWeight="SemiBold"
                            HorizontalAlignment="Center" />
@@ -606,11 +635,12 @@
 
           <Border Grid.Row="4" Background="#0F1011" BorderBrush="#26292A" BorderThickness="1">
             <Panel>
-              <ScrollViewer MaxHeight="400" VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:Name="ModsList" Margin="12,6">
-                  <ItemsControl.ItemTemplate>
+              <!-- ListBox рисует только видимые строки: сотни модов не вешают окно -->
+              <ListBox x:Name="ModsList" Height="400" Background="Transparent" Padding="0,6"
+                       SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                  <ListBox.ItemTemplate>
                     <DataTemplate x:DataType="svc:ModEntry">
-                      <Grid ColumnDefinitions="Auto,*,Auto" Margin="0,4" Opacity="{Binding RowOpacity}">
+                      <Grid ColumnDefinitions="Auto,*,Auto" Opacity="{Binding RowOpacity}">
                         <CheckBox IsChecked="{Binding IsEnabled, Mode=OneWay}" IsEnabled="{Binding CanToggle}"
                                   Tag="{Binding}" Click="OnModToggle" VerticalAlignment="Center" />
                         <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="2,0,12,0">
@@ -623,10 +653,11 @@
                                    VerticalAlignment="Center" IsVisible="{Binding IsLocked}" />
                       </Grid>
                     </DataTemplate>
-                  </ItemsControl.ItemTemplate>
-                </ItemsControl>
-              </ScrollViewer>
+                  </ListBox.ItemTemplate>
+              </ListBox>
               <TextBlock x:Name="ModsEmptyText" Text="{DynamicResource L.modsEmpty}" Classes="muted" FontSize="15"
+                         HorizontalAlignment="Center" Margin="0,40" IsVisible="False" />
+              <TextBlock x:Name="ModsLoadingText" Text="{DynamicResource L.modsLoading}" Classes="muted" FontSize="15"
                          HorizontalAlignment="Center" Margin="0,40" IsVisible="False" />
             </Panel>
           </Border>

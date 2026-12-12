@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Platform;
+using SptLauncher.Services;
 
 namespace SptLauncher;
 
@@ -74,9 +75,19 @@ public partial class MainWindow
     /// <summary>Закрыть лаунчер по-настоящему, мимо трея.</summary>
     private void ExitForReal()
     {
+        // пока идёт игра, лаунчер не закрываем: иначе сервер останется висеть без хозяина
+        if (IsGameRunning())
+        {
+            ShowFromTray();
+            SetStatus(Loc.T("exitGameRunning"));
+            return;
+        }
         _reallyClosing = true;
         Close();
     }
+
+    /// <summary>Игра запущена: нашей кнопкой «Играть» или как угодно ещё.</summary>
+    private bool IsGameRunning() => _gameRunning || ModManager.GameRunning();
 
     private void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
@@ -89,7 +100,15 @@ public partial class MainWindow
             return;
         }
 
-        if (_settings.StopServerOnExit && !_gameRunning) _server.Stop();
+        // трей выключен и жмут крестик посреди игры — тоже не закрываемся
+        if (!_reallyClosing && userClose && IsGameRunning())
+        {
+            e.Cancel = true;
+            SetStatus(Loc.T("exitGameRunning"));
+            return;
+        }
+
+        if (_settings.StopServerOnExit && !IsGameRunning()) _server.Stop();
 
         if (_tray is not null)
         {

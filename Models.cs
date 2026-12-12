@@ -37,6 +37,13 @@ public class MiniProfile
     [JsonIgnore]
     public string Initial => DisplayName.Length > 0 ? DisplayName[..1].ToUpperInvariant() : "?";
 
+    /// <summary>Своя картинка профиля (null — показываем букву).</summary>
+    [JsonIgnore]
+    public Avalonia.Media.Imaging.Bitmap? Avatar => Avatars.Get(this);
+
+    [JsonIgnore]
+    public bool HasAvatar => Avatar is not null;
+
     [JsonIgnore]
     public bool HasCharacter => CurrentLevel > 0 && !string.IsNullOrWhiteSpace(Side) && Side != "unknown";
 

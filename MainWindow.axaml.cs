@@ -82,6 +82,8 @@ public partial class MainWindow : Window
         SetupMods();
         SingleInstance.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(ShowFromTray));
         ApplyCardVisibility();
+        // окно показалось и пару секунд прожило — значит, отрисовка в порядке (см. Program.ChooseRendering)
+        Opened += (_, _) => Avalonia.Threading.DispatcherTimer.RunOnce(Program.MarkStartedOk, TimeSpan.FromSeconds(3));
         Opened += async (_, _) => await InitAsync();
         Closing += OnWindowClosing;
     }
@@ -153,6 +155,13 @@ public partial class MainWindow : Window
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_SETTINGS") == "1") ShowSettingsPanel();
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_HOST") == "1") OnHosting(null, new RoutedEventArgs());
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_ADDSERVER") == "1") OnAddServer(null, new RoutedEventArgs());
+        if (Environment.GetEnvironmentVariable("SPTLL_DEMO_AVATAR") is { Length: > 0 } avatarFile)
+        {
+            Avatars.Set(_profiles[0], avatarFile);
+            AvatarsChanged();
+            if (Environment.GetEnvironmentVariable("SPTLL_DEMO_MENU") == "1")
+                Avalonia.Threading.DispatcherTimer.RunOnce(() => AccountButton.Flyout?.ShowAt(AccountButton), TimeSpan.FromSeconds(1));
+        }
         if (Environment.GetEnvironmentVariable("SPTLL_DEMO_MODS") is { Length: > 0 } side)
         {
             _modsSide = side == "server" ? Services.ModSide.Server : Services.ModSide.Client;
@@ -244,6 +253,8 @@ public partial class MainWindow : Window
         var progress = _current?.HasCharacter == true ? _current.LevelProgress : 0;
         ProfileCardXpBar.Value = progress;
         ProfileCardXp.Text = _current?.HasCharacter == true ? Loc.F("cardProfileXp", (int)progress) : "";
+
+        UpdateAvatar();
     }
 
     private void SetServerState(ServerState state)

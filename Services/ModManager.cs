@@ -86,10 +86,13 @@ public sealed class ModManager(Settings settings)
             .ToList();
     }
 
-    /// <summary>Переносит мод в «выключенные» или обратно. Бросает исключение с понятным текстом.</summary>
-    public void SetEnabled(ModEntry mod, bool enable)
+    /// <summary>
+    /// Переносит мод в «выключенные» или обратно и возвращает его новую запись
+    /// (без пересканирования всех модов). Бросает исключение с понятным текстом.
+    /// </summary>
+    public ModEntry SetEnabled(ModEntry mod, bool enable)
     {
-        if (mod.IsLocked || mod.IsEnabled == enable) return;
+        if (mod.IsLocked || mod.IsEnabled == enable) return mod;
 
         var targetDir = FolderOf(mod.Side, enable);
         Directory.CreateDirectory(targetDir);
@@ -99,6 +102,18 @@ public sealed class ModManager(Settings settings)
 
         if (mod.IsFile) File.Move(mod.FullPath, target);
         else Directory.Move(mod.FullPath, target);
+
+        return new ModEntry
+        {
+            Name = mod.Name,
+            Version = mod.Version,
+            FileName = mod.FileName,
+            FullPath = target,
+            Side = mod.Side,
+            IsEnabled = enable,
+            IsLocked = mod.IsLocked,
+            IsFile = mod.IsFile,
+        };
     }
 
     public static bool GameRunning() => Process.GetProcessesByName("EscapeFromTarkov").Length > 0;
@@ -181,7 +196,25 @@ public sealed class ModManager(Settings settings)
     /// Достаёт из dll атрибут [BepInPlugin(guid, name, version)] без загрузки сборки:
     /// читаем метаданные и разбираем блоб атрибута руками.
     /// </summary>
+    // разобранные dll запоминаем (по имени, размеру и дате), чтобы повторное открытие окна было мгновенным
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<string, PluginInfo?> PluginCache = new();
+
     private static PluginInfo? ReadBepInPlugin(string dll)
+    {
+        string key;
+        try
+        {
+            var fi = new FileInfo(dll);
+            key = $"{fi.Name}|{fi.Length}|{fi.LastWriteTimeUtc.Ticks}";
+        }
+        catch
+        {
+            return null;
+        }
+        return PluginCache.GetOrAdd(key, _ => ParseBepInPlugin(dll));
+    }
+
+    private static PluginInfo? ParseBepInPlugin(string dll)
     {
         try
         {

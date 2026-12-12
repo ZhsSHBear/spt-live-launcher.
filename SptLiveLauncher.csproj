@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk">
+﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SptLauncher</RootNamespace>
     <AssemblyName>SPT.LiveLauncher</AssemblyName>
-    <Version>1.5.0</Version>
+    <Version>1.5.1</Version>
     <ApplicationIcon>assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -18,13 +18,13 @@
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
   </ItemGroup>
 
-  <!-- иконка окна (в exe она вшивается через ApplicationIcon) -->
+  <!-- РёРєРѕРЅРєР° РѕРєРЅР° (РІ exe РѕРЅР° РІС€РёРІР°РµС‚СЃСЏ С‡РµСЂРµР· ApplicationIcon) -->
   <ItemGroup>
     <AvaloniaResource Include="assets\icon.ico" />
     <AvaloniaResource Include="assets\play-soldier.png" />
   </ItemGroup>
 
-  <!-- лого кладётся рядом с exe отдельным файлом, чтобы его можно было заменить -->
+  <!-- Р»РѕРіРѕ РєР»Р°РґС‘С‚СЃСЏ СЂСЏРґРѕРј СЃ exe РѕС‚РґРµР»СЊРЅС‹Рј С„Р°Р№Р»РѕРј, С‡С‚РѕР±С‹ РµРіРѕ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ Р·Р°РјРµРЅРёС‚СЊ -->
   <ItemGroup>
     <None Include="assets\logo.png" Link="logo.png"
           CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest"
