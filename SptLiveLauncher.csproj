@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
+<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SptLauncher</RootNamespace>
     <AssemblyName>SPT.LiveLauncher</AssemblyName>
-    <Version>1.5.1</Version>
+    <Version>1.6.0</Version>
     <ApplicationIcon>assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -22,6 +22,7 @@
   <ItemGroup>
     <AvaloniaResource Include="assets\icon.ico" />
     <AvaloniaResource Include="assets\play-soldier.png" />
+    <EmbeddedResource Include="PanelTheme\tushonka-panel.css" LogicalName="tushonka-panel.css" />
   </ItemGroup>
 
   <!-- Р»РѕРіРѕ РєР»Р°РґС‘С‚СЃСЏ СЂСЏРґРѕРј СЃ exe РѕС‚РґРµР»СЊРЅС‹Рј С„Р°Р№Р»РѕРј, С‡С‚РѕР±С‹ РµРіРѕ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ Р·Р°РјРµРЅРёС‚СЊ -->

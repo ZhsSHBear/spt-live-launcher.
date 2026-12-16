@@ -32,6 +32,7 @@ public partial class MainWindow
         _modManager = new ModManager(_settings);
 
         OpenModsButton.Click += (_, _) => ShowModsPanel();
+        NavModsButton.Click += (_, _) => ShowModsPanel();
         ModsServerTab.Click += (_, _) => { _modsSide = ModSide.Server; _modsError = null; RenderMods(); };
         ModsClientTab.Click += (_, _) => { _modsSide = ModSide.Client; _modsError = null; RenderMods(); };
         ModsSearchBox.TextChanged += (_, _) => ApplyModsFilter();

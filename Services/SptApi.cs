@@ -7,6 +7,9 @@ namespace SptLauncher.Services;
 /// Клиент launcher-API сервера SPT 4.x. Повторяет протокол официального лаунчера:
 /// https://адрес/launcher/v2/*, тела и ответы — JSON, сжатый zlib, самоподписанный сертификат.
 /// </summary>
+/// <summary>Страница мода в веб-панели сервера (например, настройки SAIN).</summary>
+public sealed record PanelLink(string Title, string Description, string Path);
+
 public sealed class SptApi : IDisposable
 {
     private readonly HttpClient _http;
@@ -71,6 +74,36 @@ public sealed class SptApi : IDisposable
                 ? $"{ex.GetType().Name}: {ex.Message}"
                 : $"{ex.GetType().Name}: {ex.Message} → {inner.GetType().Name}: {inner.Message}";
             return false;
+        }
+    }
+
+    /// <summary>
+    /// Веб-панель сервера: есть ли она (SPT 4.1+) и какие моды добавили туда свои страницы.
+    /// Список берём с главной панели — там карточки модов со ссылками. null — панели нет.
+    /// </summary>
+    public async Task<List<PanelLink>?> GetPanelLinksAsync()
+    {
+        try
+        {
+            var html = await _http.GetStringAsync("/");
+            if (!html.Contains("landing-page", StringComparison.Ordinal)) return null;
+
+            var links = new List<PanelLink>();
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html,
+                         "<a[^>]*class=\"[^\"]*landing-mod-link-card[^\"]*\"[^>]*href=\"([^\"]+)\"[\\s\\S]*?landing-link-title[^>]*>([^<]*)<[\\s\\S]*?landing-link-description[^>]*>([^<]*)<"))
+            {
+                var href = m.Groups[1].Value;
+                if (!href.StartsWith('/')) continue; // только страницы этого же сервера
+                links.Add(new PanelLink(
+                    System.Net.WebUtility.HtmlDecode(m.Groups[2].Value).Trim(),
+                    System.Net.WebUtility.HtmlDecode(m.Groups[3].Value).Trim(),
+                    href));
+            }
+            return links;
+        }
+        catch
+        {
+            return null;
         }
     }
 

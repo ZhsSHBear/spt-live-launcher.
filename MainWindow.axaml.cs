@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         SetupTray();
         SetupServers();
         SetupMods();
+        SetupPanel();
         SingleInstance.Listen(() => Avalonia.Threading.Dispatcher.UIThread.Post(ShowFromTray));
         ApplyCardVisibility();
         // окно показалось и пару секунд прожило — значит, отрисовка в порядке (см. Program.ChooseRendering)
@@ -114,6 +115,10 @@ public partial class MainWindow : Window
             _api = new SptApi(_settings.CurrentAddress);
 
             var progress = new Progress<string>(line => LoadingDetail.Text = line);
+            HidePanelLinks();
+            if (Net.IsThisPc(_settings.CurrentAddress))
+                SyncPanelTheme(); // до старта сервера: он отдаёт файл темы с диска
+
             if (Net.IsThisPc(_settings.CurrentAddress))
                 await _server.EnsureRunningAsync(_api, _settings.ResolveServerExe(), progress);
             else
@@ -124,6 +129,7 @@ public partial class MainWindow : Window
 
             _ready = true;
             SetServerState(ServerState.Online);
+            _ = LoadPanelLinksAsync();
             if (_profiles.Count == 0) ShowCreatePanel();
             else ShowMain();
         }
@@ -419,6 +425,7 @@ public partial class MainWindow : Window
         ShowProfileCardBox.IsChecked = _settings.ShowProfileCard;
         ShowGithubCardBox.IsChecked = _settings.ShowGithubCard;
         StopServerBox.IsChecked = _settings.StopServerOnExit;
+        ThemeServerPanelBox.IsChecked = _settings.ThemeServerPanel;
 
         ShowModal(SettingsPanel);
     }
@@ -446,7 +453,9 @@ public partial class MainWindow : Window
         _settings.ShowGithubCard = ShowGithubCardBox.IsChecked == true;
         ApplyCardVisibility();
         _settings.StopServerOnExit = StopServerBox.IsChecked == true;
+        _settings.ThemeServerPanel = ThemeServerPanelBox.IsChecked == true;
         _settings.Save();
+        if (Net.IsThisPc(_settings.CurrentAddress)) SyncPanelTheme(); // в браузере видно после F5
 
         if (languageChanged)
         {

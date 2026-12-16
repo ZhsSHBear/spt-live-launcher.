@@ -1,0 +1,380 @@
+/* ==========================================================================
+   Tushonka — тема веб-панели сервера SPT в духе Таркова.
+   Подключается поверх spt-theme.css. Только цвета, шрифты и рамки:
+   никаких картинок, логотипов и шрифтов из игры.
+   Акцент меняется одной переменной --tsh-accent (лаунчер подставляет цвет своей темы).
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Roboto+Condensed:wght@400;500;700&display=swap");
+
+:root:root {
+    --tsh-accent: #b8a77a;
+    --tsh-accent-rgb: 184, 167, 122;
+    --tsh-accent-strong: #d6c596;
+    --tsh-bg: #0a0b0b;
+    --tsh-panel: rgba(17, 18, 18, 0.92);
+    --tsh-panel-2: #171818;
+    --tsh-row: #121313;
+    --tsh-border: #2a2b28;
+    --tsh-border-strong: #3c3d38;
+    --tsh-text: #d9d4c0;
+    --tsh-text-bright: #ece7d4;
+    --tsh-muted: #8b8878;
+    --tsh-head: "Oswald", "Bahnschrift", "Arial Narrow", sans-serif;
+    --tsh-body: "Roboto Condensed", "Bahnschrift", "Segoe UI", sans-serif;
+
+    /* переменные самой панели */
+    --spt-bg: var(--tsh-bg);
+    --spt-bg-soft: #0f1010;
+    --spt-surface: var(--tsh-panel);
+    --spt-surface-strong: var(--tsh-panel-2);
+    --spt-border: var(--tsh-border);
+    --spt-border-strong: var(--tsh-border-strong);
+    --spt-text: var(--tsh-text);
+    --spt-text-muted: var(--tsh-muted);
+    --spt-accent: var(--tsh-accent);
+    --spt-accent-strong: var(--tsh-accent-strong);
+    --spt-info: var(--tsh-accent);
+    --spt-radius: 0px;
+    --spt-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    --spt-font: var(--tsh-body);
+
+    /* палитра MudBlazor (у неё свой <style> в body, поэтому селектор посильнее) */
+    --mud-default-borderradius: 0px;
+    --mud-typography-default-family: var(--tsh-body);
+    --mud-palette-primary: var(--tsh-accent);
+    --mud-palette-primary-rgb: var(--tsh-accent-rgb);
+    --mud-palette-primary-text: #151512;
+    --mud-palette-primary-darken: #9c8d63;
+    --mud-palette-primary-lighten: var(--tsh-accent-strong);
+    --mud-palette-primary-hover: rgba(var(--tsh-accent-rgb), 0.08);
+    --mud-palette-secondary: var(--tsh-accent);
+    --mud-palette-secondary-rgb: var(--tsh-accent-rgb);
+    --mud-palette-secondary-text: #151512;
+    --mud-palette-secondary-darken: #9c8d63;
+    --mud-palette-secondary-lighten: var(--tsh-accent-strong);
+    --mud-palette-secondary-hover: rgba(var(--tsh-accent-rgb), 0.08);
+    --mud-palette-info: #8fa3a8;
+    --mud-palette-success: #8fae6b;
+    --mud-palette-success-rgb: 143, 174, 107;
+    --mud-palette-warning: var(--tsh-accent);
+    --mud-palette-warning-rgb: var(--tsh-accent-rgb);
+    --mud-palette-error: #c4553f;
+    --mud-palette-text-primary: var(--tsh-text);
+    --mud-palette-text-secondary: var(--tsh-muted);
+    --mud-palette-action-default: #9a9786;
+    --mud-palette-surface: var(--tsh-panel-2);
+    --mud-palette-background: var(--tsh-bg);
+    --mud-palette-background-gray: #1c1d1c;
+    --mud-palette-appbar-background: var(--tsh-bg);
+    --mud-palette-lines-default: var(--tsh-border);
+    --mud-palette-lines-inputs: var(--tsh-border-strong);
+    --mud-palette-table-lines: var(--tsh-border);
+    --mud-palette-table-striped: rgba(255, 255, 255, 0.015);
+    --mud-palette-table-hover: rgba(var(--tsh-accent-rgb), 0.06);
+    --mud-palette-divider: var(--tsh-border);
+}
+
+/* ---------- фон: почти чёрный, тёплая дымка, зерно и виньетка ---------- */
+
+html, body {
+    background: var(--tsh-bg) !important;
+    color: var(--tsh-text) !important;
+    font-family: var(--tsh-body) !important;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+        radial-gradient(ellipse at 50% -10%, rgba(var(--tsh-accent-rgb), 0.10), transparent 55%),
+        radial-gradient(ellipse at 50% 120%, rgba(0, 0, 0, 0.9), transparent 60%),
+        radial-gradient(ellipse at center, transparent 40%, rgba(0, 0, 0, 0.75) 100%),
+        url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.06 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
+        linear-gradient(180deg, #121312 0%, #0a0b0b 45%, #070707 100%);
+}
+
+.landing-background, .landing-background-overlay { display: none !important; }
+
+/* Всё ниже — с приоритетом id (html:not(#tsh)), чтобы перебить стили самих страниц. */
+html:not(#tsh) {
+
+/* ---------- острые углы везде ---------- */
+
+*, *::before, *::after { border-radius: 0 !important; }
+
+/* ---------- шрифты и заголовки ---------- */
+
+body, .mud-typography, .mud-input, .mud-button-root, .mud-table-cell, .mud-tab, .mud-chip,
+.mud-list-item, .mud-select, .mud-expand-panel {
+    font-family: var(--tsh-body) !important;
+    letter-spacing: 0.01em;
+}
+
+h1, h2, h3, h4, h5, h6, .spt-title,
+.mud-typography-h1, .mud-typography-h2, .mud-typography-h3,
+.mud-typography-h4, .mud-typography-h5, .mud-typography-h6 {
+    font-family: var(--tsh-head) !important;
+    font-weight: 500 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em !important;
+    color: var(--tsh-text-bright) !important;
+}
+
+.spt-subtitle, .spt-muted, .landing-subtitle, .landing-link-description,
+.mud-typography-body2, .mud-input-helper-text {
+    color: var(--tsh-muted) !important;
+}
+
+.spt-kicker, .landing-kicker, .landing-section-title,
+[class*="-stat"] .mud-typography-overline, .mud-typography-overline, .mud-typography-caption.mud-text-secondary {
+    font-family: var(--tsh-head) !important;
+    color: var(--tsh-accent) !important;
+    letter-spacing: 0.14em !important;
+    text-transform: uppercase;
+}
+
+/* заголовок главной: строгий капс вместо огромного жирного */
+.landing-hero h1, .landing-hero .spt-title {
+    font-size: clamp(42px, 6vw, 76px) !important;
+    font-weight: 600 !important;
+    letter-spacing: 0.12em !important;
+    line-height: 1.05 !important;
+    text-shadow: 0 2px 0 #000, 0 0 40px rgba(0, 0, 0, 0.8);
+}
+.landing-hero { border: 0 !important; background: none !important; }
+.landing-hero::before, .landing-hero::after { display: none !important; }
+
+/* ---------- панели, карточки, шапки страниц ---------- */
+
+.spt-panel, .spt-card, .mud-paper, .mud-card,
+[class$="-header"], [class*="-header "], [class*="-stat"]:not([class*="-stat-stack"]),
+[class*="-tabs-panel"], [class*="-edit-panel"], [class*="loading-panel"],
+.mud-expand-panel, .auth-box {
+    background: var(--tsh-panel) !important;
+    border: 1px solid var(--tsh-border) !important;
+    box-shadow: var(--spt-shadow) !important;
+    backdrop-filter: none !important;
+    background-image: none !important;
+}
+
+/* шапки страниц — плашка с тонкой полосой акцента сверху */
+[class$="-header"], [class*="-header "] {
+    border-top: 2px solid var(--tsh-accent) !important;
+    background: linear-gradient(180deg, rgba(var(--tsh-accent-rgb), 0.06), transparent 70%), var(--tsh-panel) !important;
+}
+
+/* цифры-счётчики в шапках */
+[class*="-stat"]:not([class*="-stat-stack"]) {
+    background: #0e0f0f !important;
+    box-shadow: none !important;
+}
+[class*="-stat"] .mud-typography-h4, [class*="-stat"] .mud-typography-h5, [class*="-stat"] .mud-typography-h6 {
+    font-family: var(--tsh-head) !important;
+    color: var(--tsh-text-bright) !important;
+}
+
+/* карточки-ссылки на главной */
+.landing-link-card, .landing-mod-link-card, .spt-card {
+    background: linear-gradient(180deg, #161716 0%, #101111 100%) !important;
+    border: 1px solid var(--tsh-border) !important;
+    transition: border-color 140ms ease, background 140ms ease, transform 140ms ease !important;
+}
+.landing-link-card:hover, .landing-link-card:focus-visible,
+.landing-mod-link-card:hover, .spt-card:hover, .spt-card:focus-within {
+    border-color: var(--tsh-accent) !important;
+    background: linear-gradient(180deg, #1c1d1b 0%, #121312 100%) !important;
+    transform: translateY(-2px);
+}
+.landing-link-title {
+    font-family: var(--tsh-head) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--tsh-text-bright) !important;
+}
+.landing-link-icon, .landing-mod-link-card .landing-link-icon {
+    background: transparent !important;
+    border: 1px solid var(--tsh-border-strong) !important;
+    color: var(--tsh-accent) !important;
+}
+.landing-link-icon .mud-icon-root, .landing-mod-link-card .landing-link-icon .mud-icon-root { color: var(--tsh-accent) !important; }
+.landing-link-arrow, .landing-link-arrow .mud-icon-root { color: var(--tsh-accent) !important; }
+
+/* кнопка «домой» в углу */
+.spt-home-button {
+    background: #0e0f0f !important;
+    border: 1px solid var(--tsh-border-strong) !important;
+    color: var(--tsh-accent) !important;
+}
+.spt-home-button:hover { border-color: var(--tsh-accent) !important; }
+.spt-home-button .mud-icon-root { color: var(--tsh-accent) !important; }
+
+/* ---------- кнопки ---------- */
+
+.mud-button-root {
+    font-family: var(--tsh-head) !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    font-weight: 500 !important;
+    box-shadow: none !important;
+}
+
+/* главные кнопки (Создать, Применить, Сгенерировать...) — песочная плашка */
+.mud-button-filled-primary, .mud-button-filled-secondary, .mud-button-filled-warning,
+[class*="primary-button"], [class*="apply-button"], [class*="generate-button"], .auth-submit {
+    background: var(--tsh-accent) !important;
+    color: #151512 !important;
+    border: 1px solid var(--tsh-accent) !important;
+}
+.mud-button-filled-primary:hover, .mud-button-filled-secondary:hover, .mud-button-filled-warning:hover,
+[class*="primary-button"]:hover, [class*="apply-button"]:hover, [class*="generate-button"]:hover, .auth-submit:hover {
+    background: var(--tsh-accent-strong) !important;
+    border-color: var(--tsh-accent-strong) !important;
+}
+.mud-button-filled-primary .mud-icon-root, [class*="primary-button"] .mud-icon-root,
+[class*="apply-button"] .mud-icon-root, [class*="generate-button"] .mud-icon-root { color: #151512 !important; }
+
+/* обводные кнопки и иконки-кнопки — тёмные плашки с рамкой */
+.mud-button-outlined, .mud-icon-button-outlined,
+.mud-button-outlined-secondary, .mud-icon-button-outlined-secondary,
+.mud-button-outlined-primary, .mud-icon-button-outlined-primary {
+    background: #121313 !important;
+    border: 1px solid var(--tsh-border-strong) !important;
+    color: var(--tsh-accent) !important;
+}
+.mud-button-outlined:hover, .mud-icon-button-outlined:hover,
+.mud-button-outlined-secondary:hover, .mud-icon-button-outlined-secondary:hover {
+    border-color: var(--tsh-accent) !important;
+    background: rgba(var(--tsh-accent-rgb), 0.08) !important;
+}
+.mud-icon-button .mud-icon-root { color: var(--tsh-accent); }
+
+/* ---------- списки-кнопки слева (конфиги, пресеты SAIN и т.п.) ---------- */
+
+[class*="config-button"], [class*="source-button"], [class*="-id-row"] {
+    background: #111212 !important;
+    border: 1px solid var(--tsh-border) !important;
+    color: var(--tsh-text) !important;
+    box-shadow: none !important;
+}
+[class*="config-button"]:hover, [class*="source-button"]:hover, [class*="-id-row"]:hover {
+    border-color: var(--tsh-border-strong) !important;
+    background: #181918 !important;
+}
+[class*="-button-selected"], [class*="source-button-selected"] {
+    background: linear-gradient(90deg, rgba(var(--tsh-accent-rgb), 0.16), rgba(var(--tsh-accent-rgb), 0.03)) !important;
+    border-color: var(--tsh-accent) !important;
+    box-shadow: inset 3px 0 0 var(--tsh-accent) !important;
+    color: var(--tsh-text-bright) !important;
+}
+[class*="config-button-modified"]:not([class*="-selected"]) {
+    border-color: rgba(var(--tsh-accent-rgb), 0.55) !important;
+}
+
+/* ---------- вкладки ---------- */
+
+.mud-tabs-toolbar, .mud-tabs-tabbar { background: #0f1010 !important; }
+.mud-tab { text-transform: uppercase !important; font-family: var(--tsh-head) !important; letter-spacing: 0.08em; color: var(--tsh-muted) !important; }
+.mud-tab.mud-tab-active { color: var(--tsh-accent) !important; background: rgba(var(--tsh-accent-rgb), 0.05) !important; }
+.mud-tab-slider { background: var(--tsh-accent) !important; }
+
+/* ---------- раскрывающиеся блоки (редактор конфигов) ---------- */
+
+.mud-expand-panel {
+    background: #111212 !important;
+    box-shadow: none !important;
+    margin-bottom: 8px !important;
+}
+.mud-expand-panel.mud-panel-expanded { border-color: var(--tsh-border-strong) !important; }
+.mud-expand-panel-header { font-family: var(--tsh-body) !important; }
+[class*="config-json-section-summary"], [class*="config-json-primitive"] {
+    background: #0e0f0f !important;
+    border-color: var(--tsh-border) !important;
+}
+
+/* ---------- поля ввода ---------- */
+
+.mud-input-outlined-border { border-color: var(--tsh-border-strong) !important; }
+.mud-input:hover .mud-input-outlined-border { border-color: #55564e !important; }
+.mud-input.mud-input-focused .mud-input-outlined-border { border-color: var(--tsh-accent) !important; }
+.mud-input-control .mud-input-label { color: var(--tsh-muted) !important; }
+.mud-input-control .mud-input-label-animated { background: transparent; }
+.mud-input, .mud-input input, .mud-select-input { color: var(--tsh-text) !important; }
+.mud-input-outlined { background: #0e0f0f !important; }
+
+/* ---------- таблицы ---------- */
+
+.mud-table, .mud-table-container { background: transparent !important; }
+.mud-table-container { border: 1px solid var(--tsh-border) !important; background: #0d0e0e !important; }
+.mud-table-head, .mud-table-head .mud-table-row { background: #161716 !important; }
+.mud-table-head .mud-table-cell {
+    font-family: var(--tsh-head) !important;
+    color: var(--tsh-muted) !important;
+    letter-spacing: 0.1em !important;
+    text-transform: uppercase;
+    font-weight: 500 !important;
+}
+.mud-table-cell { border-color: var(--tsh-border) !important; color: var(--tsh-text) !important; }
+.mud-table-row:hover, .mud-table-hover .mud-table-row:hover { background: rgba(var(--tsh-accent-rgb), 0.06) !important; }
+[class*="-selected-row"] {
+    background: rgba(var(--tsh-accent-rgb), 0.12) !important;
+    box-shadow: inset 3px 0 0 var(--tsh-accent) !important;
+}
+.mud-table-pagination { background: #111212 !important; border-top: 1px solid var(--tsh-border) !important; color: var(--tsh-muted) !important; }
+
+/* ---------- чипы и статусы ---------- */
+
+.mud-chip {
+    background: #1a1b19 !important;
+    border: 1px solid var(--tsh-border-strong) !important;
+    color: var(--tsh-text) !important;
+    font-family: var(--tsh-head) !important;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+.mud-chip-color-success { color: #a9c784 !important; border-color: #4d5e39 !important; background: #161a12 !important; }
+.mud-chip-color-warning { color: var(--tsh-accent) !important; border-color: rgba(var(--tsh-accent-rgb), 0.5) !important; }
+.mud-chip-color-error { color: #e0806b !important; border-color: #6a2f24 !important; background: #1d1210 !important; }
+
+/* ---------- загрузка, скроллбар, выделение текста ---------- */
+
+[class*="loading-overlay"] { background: rgba(5, 5, 5, 0.75) !important; backdrop-filter: none !important; }
+.mud-progress-circular, .mud-progress-linear-bar { color: var(--tsh-accent) !important; }
+.mud-progress-linear-bar { background-color: var(--tsh-accent) !important; }
+.mud-switch .mud-switch-thumb-medium, .mud-switch .mud-switch-thumb-small { border-radius: 0 !important; }
+.mud-checked .mud-icon-root, .mud-checkbox .mud-checked { color: var(--tsh-accent) !important; }
+
+::-webkit-scrollbar-thumb { background: #3a3b36 !important; }
+::-webkit-scrollbar-thumb:hover { background: var(--tsh-accent) !important; }
+::selection { background: rgba(var(--tsh-accent-rgb), 0.35); color: #fff; }
+
+/* моноширинные id */
+.spt-mono, [class*="profile-id"], code, pre { font-family: Consolas, "Cascadia Mono", monospace !important; color: #a7a38f !important; }
+
+/* выпадающие меню и попапы */
+.mud-popover, .mud-list { background: #151615 !important; border: 1px solid var(--tsh-border-strong) !important; }
+.mud-list-item:hover, .mud-selected-item { background: rgba(var(--tsh-accent-rgb), 0.1) !important; }
+
+/* ---------- SAIN и другие страницы модов ---------- */
+
+.sain-nav .sain-nav-item-active, .sain-shell-main .mud-tab.mud-tab-active,
+.sain-shell-main .mud-tab.mud-tab-active .mud-icon-root, .sain-shell-nav .mud-selected-item,
+.sain-editor-nav .mud-selected-item {
+    color: var(--tsh-accent) !important;
+    background: rgba(var(--tsh-accent-rgb), 0.10) !important;
+}
+.sain-shell-main .mud-tab-slider { background: var(--tsh-accent) !important; }
+.sain-hero { background: var(--tsh-panel) !important; border-top: 2px solid var(--tsh-accent) !important; }
+.sain-category, .sain-shell-nav .mud-list-subheader .mud-typography-overline { color: var(--tsh-accent) !important; }
+.sain-container .mud-button-filled-warning { background: var(--tsh-accent) !important; color: #151512 !important; }
+.sain-timeline-marker, .sain-timeline-item::before { background: var(--tsh-accent) !important; border-color: var(--tsh-accent) !important; }
+[class*="-nav-item"]:hover { color: var(--tsh-text-bright) !important; }
+
+/* панель после перехода ставит фокус на заголовок — без браузерной рамки */
+h1:focus, h1:focus-visible, [tabindex="-1"]:focus { outline: none !important; }
+}
+
+html, body * { scrollbar-color: #3a3b36 transparent !important; }

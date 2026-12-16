@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 
 namespace SptLauncher;
 
@@ -16,6 +16,9 @@ public sealed class Settings
 
     /// <summary>Гасить сервер при закрытии лаунчера, если его поднял именно лаунчер.</summary>
     public bool StopServerOnExit { get; set; } = true;
+
+    /// <summary>Оформить веб-панель сервера (https://адрес/) в стиле лаунчера.</summary>
+    public bool ThemeServerPanel { get; set; } = true;
 
     public bool MinimizeOnLaunch { get; set; } = true;
 

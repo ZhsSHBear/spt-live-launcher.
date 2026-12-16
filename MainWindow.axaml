@@ -128,6 +128,38 @@
       <Setter Property="Background" Value="{DynamicResource T.Accent}" />
     </Style>
 
+    <!-- верхнее меню: ИГРА · МОДЫ; у активного пункта — полоска акцента снизу -->
+    <Style Selector="Button.nav">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#B9B7AF" />
+      <Setter Property="FontSize" Value="18" />
+      <Setter Property="Padding" Value="10,6,10,8" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="0,0,0,2" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.nav:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="#F2F0E8" />
+      <Setter Property="BorderBrush" Value="#55FFFFFF" />
+    </Style>
+    <Style Selector="Button.nav.active">
+      <Setter Property="Foreground" Value="#F2F0E8" />
+      <Setter Property="BorderBrush" Value="{DynamicResource T.Accent}" />
+    </Style>
+    <Style Selector="Button.sideTile">      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Padding" Value="28,18" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Button.sideTile:pointerover /template/ ContentPresenter">
+      <Setter Property="Background" Value="#1D1F20" />
+    </Style>
+    <Style Selector="Button.sideTile:pressed /template/ ContentPresenter">
+      <Setter Property="Background" Value="#24272A" />
+    </Style>
     <!-- список модов: строки без выделения, только подсветка при наведении -->
     <Style Selector="ListBox#ModsList ListBoxItem">
       <Setter Property="Padding" Value="12,4" />
@@ -289,6 +321,44 @@
             <TextBlock Text="EFT · SPT" FontSize="21" VerticalAlignment="Center" Foreground="#E8E6DD" />
           </StackPanel>
         </Border>
+
+        <!-- вторая плитка: веб-панель сервера; стрелка справа — страницы настроек модов -->
+        <Grid x:Name="PanelLinks" IsVisible="False" ColumnDefinitions="*,Auto" Margin="0,6,0,0">
+          <Button x:Name="ServerPanelButton" Classes="sideTile">
+            <ToolTip.Tip>
+              <StackPanel MaxWidth="320" Spacing="6">
+                <TextBlock Text="{DynamicResource L.sidePanelTip}" TextWrapping="Wrap" />
+                <TextBlock Text="{DynamicResource L.sideCertHint}" TextWrapping="Wrap" Opacity="0.7" FontSize="12" />
+              </StackPanel>
+            </ToolTip.Tip>
+            <StackPanel Orientation="Horizontal" Spacing="18">
+              <Border Width="62" Height="62" CornerRadius="6" ClipToBounds="True">
+                <Border.Background>
+                  <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                    <GradientStop Offset="0" Color="{DynamicResource T.TileTop}" />
+                    <GradientStop Offset="1" Color="{DynamicResource T.TileBottom}" />
+                  </LinearGradientBrush>
+                </Border.Background>
+                <!-- силуэт солдата из лого «Тушонки» -->
+                <Image Source="/assets/play-soldier.png" Height="56" Stretch="Uniform" Margin="0,6,0,-2"
+                       HorizontalAlignment="Center" VerticalAlignment="Bottom" Opacity="0.9">
+</Image>
+              </Border>
+              <StackPanel VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{DynamicResource L.sideServer}" FontSize="19" Foreground="#E8E6DD" />
+                <TextBlock Text="{DynamicResource L.sidePanel}" FontSize="13" Classes="muted" />
+              </StackPanel>
+            </StackPanel>
+          </Button>
+          <Button x:Name="ModPagesButton" Grid.Column="1" Classes="sideTile" IsVisible="False" Padding="12,0"
+                  VerticalAlignment="Stretch" ToolTip.Tip="{DynamicResource L.sideModPages}">
+            <TextBlock Text="⌄" FontSize="20" Margin="0,-8,0,0" Foreground="{DynamicResource T.Accent}"
+                       VerticalAlignment="Center" />
+            <Button.Flyout>
+              <MenuFlyout Placement="RightEdgeAlignedTop" />
+            </Button.Flyout>
+          </Button>
+        </Grid>
       </StackPanel>
     </Border>
 
@@ -319,8 +389,15 @@
         </Border.Background>
       </Border>
 
-      <!-- ВЕРХНЯЯ ПОЛОСА: аккаунт -->
-      <Button x:Name="AccountButton" Grid.Row="0" Classes="account"
+      <!-- ВЕРХНЕЕ МЕНЮ: как вкладки в официальном лаунчере -->
+      <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="6" Margin="48,48,0,0"
+                  HorizontalAlignment="Left" VerticalAlignment="Top">
+        <Button Classes="nav active" IsHitTestVisible="False" Content="{DynamicResource L.navGame}" />
+        <Button x:Name="NavModsButton" Classes="nav" Content="{DynamicResource L.navMods}" />
+        <Button Classes="nav" Click="OnMenuSettings" Content="{DynamicResource L.navSettings}" />
+      </StackPanel>
+
+      <!-- ВЕРХНЯЯ ПОЛОСА: аккаунт -->      <Button x:Name="AccountButton" Grid.Row="0" Classes="account"
               HorizontalAlignment="Right" Margin="0,40,34,0">
         <Button.Flyout>
           <Flyout Placement="BottomEdgeAlignedRight" FlyoutPresenterClasses="accountMenu">
@@ -703,6 +780,7 @@
             <CheckBox x:Name="ShowGithubCardBox" Content="{DynamicResource L.showGithubCard}" FontSize="15" />
           </StackPanel>
           <CheckBox x:Name="StopServerBox" Content="{DynamicResource L.stopServerOnExit}" FontSize="15" />
+          <CheckBox x:Name="ThemeServerPanelBox" Content="{DynamicResource L.themeServerPanel}" FontSize="15" />
 
           <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="0,12,0,0">
             <Button x:Name="OpenConfigButton" Classes="link" Content="{DynamicResource L.openConfig}" FontSize="14"

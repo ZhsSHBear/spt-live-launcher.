@@ -36,6 +36,13 @@ public static class AppTheme
             "#CBD6EB", "#4D5F82", "#DEE5F2", "#8193B5", "#1D2537", "#1C2639", "#1B2232"),
     };
 
+    /// <summary>Акцент темы (#RRGGBB) и его светлый вариант — для веб-панели сервера.</summary>
+    public static (string Accent, string Hover) AccentOf(string? code)
+    {
+        var p = code is not null && Palettes.TryGetValue(code, out var found) ? found : Palettes["teal"];
+        return (p.Accent, p.AccentHover);
+    }
+
     public static void Apply(string? code)
     {
         Current = code is not null && Palettes.ContainsKey(code) ? code : "teal";
