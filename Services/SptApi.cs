@@ -1,5 +1,7 @@
 using System.IO.Compression;
+using System.Net;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 
 namespace SptLauncher.Services;
 
@@ -86,18 +88,21 @@ public sealed class SptApi : IDisposable
         try
         {
             var html = await _http.GetStringAsync("/");
-            if (!html.Contains("landing-page", StringComparison.Ordinal)) return null;
+            // на чужом сервере вместо главной приходит страница входа — панель там всё равно есть
+            if (!html.Contains("SPTarkov.Server.Web", StringComparison.Ordinal)) return null;
 
             var links = new List<PanelLink>();
-            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(html,
-                         "<a[^>]*class=\"[^\"]*landing-mod-link-card[^\"]*\"[^>]*href=\"([^\"]+)\"[\\s\\S]*?landing-link-title[^>]*>([^<]*)<[\\s\\S]*?landing-link-description[^>]*>([^<]*)<"))
+            foreach (Match m in Regex.Matches(html, "<a ([^>]*)>([\\s\\S]*?)</a>"))
             {
-                var href = m.Groups[1].Value;
-                if (!href.StartsWith('/')) continue; // только страницы этого же сервера
-                links.Add(new PanelLink(
-                    System.Net.WebUtility.HtmlDecode(m.Groups[2].Value).Trim(),
-                    System.Net.WebUtility.HtmlDecode(m.Groups[3].Value).Trim(),
-                    href));
+                var (attrs, body) = (m.Groups[1].Value, m.Groups[2].Value);
+                var isMod = attrs.Contains("landing-mod-link-card")                                         // SPT 4.1.0–4.1.6
+                            || (attrs.Contains("sic-link-card") && body.Contains("sic-link-card-icon-mod")); // SPT 4.1.7+
+                var href = WebUtility.HtmlDecode(Regex.Match(attrs, "href=\"([^\"]*)\"").Groups[1].Value);
+                // только страницы этого же сервера («//host» — это уже чужой адрес)
+                if (!isMod || !href.StartsWith('/') || href.StartsWith("//")) continue;
+
+                var title = CardText(body, "title");
+                if (title.Length > 0) links.Add(new PanelLink(title, CardText(body, "description"), href));
             }
             return links;
         }
@@ -107,11 +112,21 @@ public sealed class SptApi : IDisposable
         }
     }
 
+    private static string CardText(string html, string part) => WebUtility.HtmlDecode(
+        Regex.Match(html, "(?:landing-link|sic-link-card)-" + part + "\"[^>]*>([^<]*)<").Groups[1].Value).Trim();
+
     public async Task<string?> GetVersionAsync() =>
         (await GetAsync<SptResponse<string>>("/launcher/v2/version")).Response;
 
-    public async Task<List<MiniProfile>> GetProfilesAsync() =>
-        (await GetAsync<SptResponse<List<MiniProfile>>>("/launcher/v2/profiles")).Response ?? [];
+    /// <summary>Админ сервера спрятал список профилей (hideLauncherProfiles) — входить надо по имени.</summary>
+    public bool ProfilesHidden { get; private set; }
+
+    public async Task<List<MiniProfile>> GetProfilesAsync()
+    {
+        var r = await GetAsync<SptProfilesResponse>("/launcher/v2/profiles");
+        ProfilesHidden = r.HideProfiles;
+        return r.Response ?? [];
+    }
 
     /// <summary>Издания профиля: имя → описание.</summary>
     public async Task<Dictionary<string, string>> GetEditionsAsync() =>
@@ -120,8 +135,16 @@ public sealed class SptApi : IDisposable
     public async Task<bool> LoginAsync(string username) =>
         (await PutAsync<SptResponse<bool>>("/launcher/v2/login", new { username })).Response;
 
-    public async Task<MiniProfile?> GetProfileAsync(string username) =>
-        (await PutAsync<SptResponse<MiniProfile>>("/launcher/v2/profile", new { username })).Response;
+    /// <summary>null — такого профиля нет (сервер отвечает 404 или пустым телом, зависит от версии).</summary>
+    public async Task<MiniProfile?> GetProfileAsync(string username)
+    {
+        using var content = new ByteArrayContent(Zlib.Compress(JsonSerializer.SerializeToUtf8Bytes(new { username })));
+        using var resp = await _http.PutAsync("/launcher/v2/profile", content);
+        if (resp.StatusCode == HttpStatusCode.NotFound) return null;
+        resp.EnsureSuccessStatusCode();
+        var bytes = Zlib.TryDecompress(await resp.Content.ReadAsByteArrayAsync());
+        return bytes.Length == 0 ? null : Deserialize<SptResponse<MiniProfile>>(bytes).Response;
+    }
 
     public async Task<bool> RegisterAsync(string username, string edition) =>
         (await PutAsync<SptProfilesChangedResponse>("/launcher/v2/register", new { username, edition })).Response;

@@ -607,6 +607,12 @@
           <TextBlock Text="{DynamicResource L.createTitle}" FontSize="24" FontWeight="Bold" Foreground="#E8E6DD" />
           <TextBlock Text="{DynamicResource L.createLoginHint}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
           <TextBox x:Name="UsernameBox" Watermark="{DynamicResource L.createWatermark}" FontSize="16" MaxLength="32" />
+          <!-- сервер прячет список профилей: войти в свой можно по имени -->
+          <StackPanel x:Name="LoginExistingBlock" Spacing="8" IsVisible="False">
+            <TextBlock Text="{DynamicResource L.profilesHidden}" Classes="muted" FontSize="13" TextWrapping="Wrap" />
+            <Button x:Name="LoginExistingButton" Classes="side" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                    Content="{DynamicResource L.loginExisting}" />
+          </StackPanel>
           <TextBlock Text="{DynamicResource L.edition}" Classes="muted" FontSize="13" Margin="0,6,0,0" />
           <ComboBox x:Name="EditionBox" HorizontalAlignment="Stretch" FontSize="16" />
           <TextBlock x:Name="EditionDescription" Classes="muted" FontSize="13" TextWrapping="Wrap" />

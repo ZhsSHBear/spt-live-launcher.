@@ -37,16 +37,17 @@ public static class PanelTheme
             if (s.ThemeServerPanel)
             {
                 // @import работает только в самом начале файла — шрифты отдельным блоком сверху
-                var (imports, css) = Build(s.Theme);
+                // в SPT 4.1.7 панель переделали — у неё есть sic.css и своя версия темы
+                var isNewPanel = File.Exists(Path.Combine(Path.GetDirectoryName(path)!, "sic.css"));
+                var (imports, css) = Build(s.Theme, isNewPanel ? "tushonka-panel-sic.css" : "tushonka-panel.css");
                 wanted = FontsBegin + "\n" + imports + "\n" + FontsEnd + "\n" + clean
                          + "\n" + Begin + "\n" + css + "\n" + End + "\n";
             }
             else wanted = clean;
             if (wanted == text) return null;
 
-            // один раз сохраняем чистый оригинал — на всякий случай
-            var bak = path + ".bak";
-            if (!File.Exists(bak)) File.WriteAllText(bak, clean, new UTF8Encoding(false));
+            // файл чистый (первый раз или SPT обновился) — сохраняем свежий оригинал
+            if (clean == text) File.Copy(path, path + ".bak", overwrite: true);
 
             File.WriteAllText(path, wanted, new UTF8Encoding(false));
             return null;
@@ -73,10 +74,10 @@ public static class PanelTheme
     }
 
     /// <summary>Наш CSS с акцентом текущей темы лаунчера: отдельно @import шрифтов и сами правила.</summary>
-    private static (string Imports, string Css) Build(string? theme)
+    private static (string Imports, string Css) Build(string? theme, string file)
     {
-        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("tushonka-panel.css")
-                           ?? throw new InvalidOperationException("tushonka-panel.css not embedded");
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(file)
+                           ?? throw new InvalidOperationException(file + " not embedded");
         using var reader = new StreamReader(stream);
         var css = reader.ReadToEnd();
 

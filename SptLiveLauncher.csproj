@@ -7,7 +7,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SptLauncher</RootNamespace>
     <AssemblyName>SPT.LiveLauncher</AssemblyName>
-    <Version>1.6.0</Version>
+    <Version>1.6.1</Version>
     <ApplicationIcon>assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -23,6 +23,7 @@
     <AvaloniaResource Include="assets\icon.ico" />
     <AvaloniaResource Include="assets\play-soldier.png" />
     <EmbeddedResource Include="PanelTheme\tushonka-panel.css" LogicalName="tushonka-panel.css" />
+    <EmbeddedResource Include="PanelTheme\tushonka-panel-sic.css" LogicalName="tushonka-panel-sic.css" />
   </ItemGroup>
 
   <!-- Р»РѕРіРѕ РєР»Р°РґС‘С‚СЃСЏ СЂСЏРґРѕРј СЃ exe РѕС‚РґРµР»СЊРЅС‹Рј С„Р°Р№Р»РѕРј, С‡С‚РѕР±С‹ РµРіРѕ РјРѕР¶РЅРѕ Р±С‹Р»Рѕ Р·Р°РјРµРЅРёС‚СЊ -->

@@ -8,6 +8,12 @@ public class SptResponse<T>
     public T? Response { get; set; }
 }
 
+/// <summary>Ответ profiles. HideProfiles (SPT 4.1.7+): админ спрятал список, вход по имени.</summary>
+public class SptProfilesResponse : SptResponse<List<MiniProfile>>
+{
+    public bool HideProfiles { get; set; }
+}
+
 /// <summary>Ответ register: { "response": bool, "profiles": [...] }.</summary>
 public class SptProfilesChangedResponse
 {

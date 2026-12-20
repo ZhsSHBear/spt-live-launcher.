@@ -51,6 +51,7 @@ public partial class MainWindow : Window
         OpenLogButton.Click += (_, _) => OpenTextFile(Settings.ServerLogPath);
 
         CancelCreateButton.Click += (_, _) => ShowMain();
+        LoginExistingButton.Click += async (_, _) => await LoginExistingAsync();
         ConfirmCreateButton.Click += async (_, _) => await CreateProfileAsync();
         EditionBox.SelectionChanged += (_, _) => EditionDescription.Text =
             EditionBox.SelectedItem is string e && _editions.TryGetValue(e, out var d) ? d : "";
@@ -188,6 +189,10 @@ public partial class MainWindow : Window
                      ?? (_settings.LastProfiles.TryGetValue(_settings.CurrentAddress, out var last) ? last
                          : _settings.SelectedRemote is null ? _settings.LastProfile : null);
         var list = await _api.GetProfilesAsync();
+        // список спрятан админом: свой профиль спрашиваем по имени, с которым входили сюда в прошлый раз
+        if (_api.ProfilesHidden && list.Count == 0 && !string.IsNullOrEmpty(wanted)
+            && await _api.GetProfileAsync(wanted) is { } own)
+            list.Add(own);
 
         _suppressSelection = true;
         _profiles.Clear();
@@ -358,6 +363,7 @@ public partial class MainWindow : Window
         if (!_ready) return;
         UsernameBox.Text = "";
         CreateError.IsVisible = false;
+        LoginExistingBlock.IsVisible = _api?.ProfilesHidden == true;
         EditionBox.ItemsSource = _editions.Keys.ToList();
         EditionBox.SelectedItem = _editions.Keys.FirstOrDefault(k => k.Contains("Standard")) ?? _editions.Keys.FirstOrDefault();
 
@@ -401,6 +407,39 @@ public partial class MainWindow : Window
         finally
         {
             ConfirmCreateButton.IsEnabled = true;
+        }
+    }
+
+    /// <summary>Вход в существующий профиль по имени — когда сервер не показывает список профилей.</summary>
+    private async Task LoginExistingAsync()
+    {
+        if (_api is null) return;
+        var username = UsernameBox.Text?.Trim() ?? "";
+        if (username.Length < 3) { ShowCreateError(Loc.T("errLoginShort")); return; }
+
+        LoginExistingButton.IsEnabled = false;
+        try
+        {
+            if (await _api.GetProfileAsync(username) is not { } profile)
+            {
+                ShowCreateError(Loc.T("errProfileNotFound"));
+                return;
+            }
+
+            _suppressSelection = true;
+            if (_profiles.FirstOrDefault(p => p.Username == profile.Username) is { } known) _profiles.Remove(known);
+            _profiles.Add(profile);
+            _suppressSelection = false;
+            SelectProfile(profile, save: true);
+            ShowMain();
+        }
+        catch (Exception ex)
+        {
+            ShowCreateError(ex.Message);
+        }
+        finally
+        {
+            LoginExistingButton.IsEnabled = true;
         }
     }
 
