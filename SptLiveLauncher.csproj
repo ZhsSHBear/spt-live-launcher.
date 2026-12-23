@@ -3,11 +3,13 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <TargetFramework>net9.0</TargetFramework>
+    <!-- для SPT 5.0 ставят .NET 10, .NET 9 может не быть -->
+    <RollForward>Major</RollForward>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>SptLauncher</RootNamespace>
     <AssemblyName>SPT.LiveLauncher</AssemblyName>
-    <Version>1.6.1</Version>
+    <Version>1.7.0</Version>
     <ApplicationIcon>assets\icon.ico</ApplicationIcon>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
   </PropertyGroup>
@@ -16,6 +18,7 @@
     <PackageReference Include="Avalonia" Version="11.3.2" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.2" />
+    <PackageReference Include="SharpHDiffPatch.Core" Version="2.3.0" />
   </ItemGroup>
 
   <!-- РёРєРѕРЅРєР° РѕРєРЅР° (РІ exe РѕРЅР° РІС€РёРІР°РµС‚СЃСЏ С‡РµСЂРµР· ApplicationIcon) -->

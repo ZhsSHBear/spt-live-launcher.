@@ -54,13 +54,20 @@ public static class GameService
         return File.Exists(exe) ? FileVersionInfo.GetVersionInfo(exe).FileVersion : null;
     }
 
+    // клиентская часть SPT: 5.0+ и 4.x
+    private static readonly string[] CoreDlls =
+    [
+        Path.Combine("BepInEx", "plugins", "sptushonka", "SPTushonka.Core.dll"),
+        Path.Combine("BepInEx", "plugins", "spt", "spt-core.dll"),
+    ];
+
     public static string? GetSptCoreVersion(string gamePath)
     {
-        var dll = Path.Combine(gamePath, "BepInEx", "plugins", "spt", "spt-core.dll");
-        return File.Exists(dll) ? FileVersionInfo.GetVersionInfo(dll).FileVersion : null;
+        var dll = CoreDlls.Select(d => Path.Combine(gamePath, d)).FirstOrDefault(File.Exists);
+        return dll is null ? null : FileVersionInfo.GetVersionInfo(dll).FileVersion;
     }
 
-    /// <summary>Проверка как у официального лаунчера: версия сервера должна совпадать со spt-core.dll.</summary>
+    /// <summary>Проверка как у официального лаунчера: версия сервера должна совпадать с клиентской частью SPT.</summary>
     public static string? CheckVersionMismatch(string gamePath, string? serverVersion)
     {
         var core = GetSptCoreVersion(gamePath);

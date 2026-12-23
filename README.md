@@ -1,6 +1,6 @@
 # Escape From Tushonka — SPT Live Launcher
 
-Лаунчер для **SPT 4.1.x** в стиле live-лаунчера BSG. Контент в игру не добавляет — просто делает запуск удобным:
+Лаунчер для **SPT 5.0 и 4.1.x** в стиле live-лаунчера BSG. Контент в игру не добавляет — просто делает запуск удобным:
 один ярлык, он сам поднимает сервер, показывает профили и запускает игру.
 
 > ⚠️ Фанатский мод. Не связан с Battlestate Games и командой SPT.
@@ -33,7 +33,7 @@
 
 1. Скачай релиз (или собери сам, см. ниже).
 2. Закинь `SPT.LiveLauncher.exe` и `logo.png` в папку, где лежит `SPT.Server.exe`
-   (в SPT 4.1 это `SPT_Runtime` внутри папки игры):
+   (это `SPT_Runtime` внутри папки игры):
 
    ```
    <папка игры>/
@@ -45,11 +45,9 @@
        ├── SPT.LiveLauncher.exe   ← сюда
        └── logo.png               ← сюда
    ```
-3. **Один раз** после установки или обновления SPT запусти официальный `SPT.Launcher.exe` —
-   он патчит файлы игры. Этот лаунчер патчи не накатывает.
-4. Запускай `SPT.LiveLauncher.exe`.
+3. Запускай `SPT.LiveLauncher.exe`. Файлы игры он пропатчит сам, официальный лаунчер запускать не надо.
 
-Нужен [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0).
+Нужен [.NET 9 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/9.0) или новее (подойдёт .NET 10 от SPT 5.0).
 
 ## Свой фон и лого
 
@@ -108,6 +106,8 @@ dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile
 - `https://<адрес>/launcher/v2/...`, сертификат самоподписанный;
 - тела и ответы — JSON, сжатый zlib. GET: `ping`, `profiles`, `types`, `version`; PUT: `login`, `profile`, `register`;
 - игра: `EscapeFromTarkov.exe -force-gfx-jobs native -token=<profileId> -config={'BackendUrl':'https://<адрес>','Version':'live','MatchingVersion':'live'}`.
+- перед запуском накатывает патчи SPT из `SPT_Data/Launcher/Patches` (формат HDiffPatch, библиотека
+  [SharpHDiffPatch.Core](https://www.nuget.org/packages/SharpHDiffPatch.Core)); оригиналы лежат рядом как `.spt-bak`.
 
 ## Лицензия
 

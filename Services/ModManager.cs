@@ -52,7 +52,7 @@ public sealed class ModManager(Settings settings)
     public const string ClientDisabledFolder = "plugins_disabled";
 
     // клиентские папки SPT, без которых игра не работает
-    private static readonly HashSet<string> CoreClient = new(StringComparer.OrdinalIgnoreCase) { "spt" };
+    private static readonly HashSet<string> CoreClient = new(StringComparer.OrdinalIgnoreCase) { "spt", "sptushonka" };
 
     public string ServerRuntime => Path.GetDirectoryName(settings.ResolveServerExe())!;
     public string ServerMods => Path.Combine(ServerRuntime, "user", "mods");

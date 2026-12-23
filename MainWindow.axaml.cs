@@ -328,6 +328,10 @@ public partial class MainWindow : Window
             _settings.LastProfiles[_settings.CurrentAddress] = profile.Username;
             _settings.Save();
 
+            SetStatus(Loc.T("patchingGame"));
+            var runtime = Path.GetDirectoryName(_settings.ResolveServerExe())!;
+            await Task.Run(() => GamePatcher.Apply(gamePath, runtime));
+
             GameService.Launch(gamePath, fresh.ProfileId, _settings.CurrentAddress);
             SetStatus(null);
             _gameRunning = true;
